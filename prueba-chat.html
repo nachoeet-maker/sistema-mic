@@ -36,12 +36,22 @@ function burbuja(txt, cls) { const d = document.createElement("div"); d.classNam
 let conv = null, inactivo = null, audio = null;
 async function hablar(txt, burb) {
   try {
-    const { data, error } = await sb.functions.invoke("voz-mic", { body: { texto: txt, voz: "mic" } });
-    if (error || !data) throw error || new Error("sin audio");
-    const blob = data instanceof Blob ? data : new Blob([data], { type: "audio/mpeg" });
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error("sin sesión");
+    const r = await fetch(C.url + "/functions/v1/voz-mic", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + session.access_token, "apikey": C.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ texto: txt, voz: "mic" }),
+    });
+    if (!r.ok) { let m = "error " + r.status; try { m = (await r.json()).error || m; } catch (x) {} throw new Error(m); }
+    const blob = await r.blob();
+    if (!blob.size) throw new Error("el audio llegó vacío");
+    const a = new Audio(URL.createObjectURL(new Blob([blob], { type: "audio/mpeg" })));
+    const b = document.createElement("button"); b.textContent = "▶ Escuchar";
+    b.onclick = () => { if (audio && audio !== a) audio.pause(); audio = a; a.currentTime = 0; a.play().catch((e) => burbuja("No pude reproducirlo: " + (e && e.message || e), "sis")); };
+    burb.append(document.createElement("br"), b);
     if (audio) audio.pause();
-    audio = new Audio(URL.createObjectURL(blob)); await audio.play().catch(() => {});
-    const b = document.createElement("button"); b.textContent = "▶ Escuchar de nuevo"; b.onclick = () => { audio.currentTime = 0; audio.play(); }; burb.append(document.createElement("br"), b);
+    audio = a; a.play().then(() => { b.textContent = "▶ Escuchar de nuevo"; }).catch(() => { b.textContent = "▶ Tocá para escuchar"; });
   } catch (e) { burbuja("No pude poner la voz: " + (e && e.message || e), "sis"); }
 }
 function reiniciarInactivo() { clearTimeout(inactivo); inactivo = setTimeout(async () => { if (conv) { try { await conv.endSession(); } catch (e) {} conv = null; } }, 60000); }
