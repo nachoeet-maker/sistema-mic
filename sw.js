@@ -1,8 +1,8 @@
 /* Sistema Mic · guarda la app para que abra sin internet. Subí VERSION en cada cambio. */
-var VERSION = "mic-2.1";
+var VERSION = "mic-2.2";
 var ARCHIVOS = ["./", "index.html", "config.js", "supabase.js", "loader.js", "web.js", "app.js", "jspdf.umd.min.js",
   "fonts/bricolage.css", "fonts/bricolage-grotesque-latin-400-normal.woff2", "fonts/bricolage-grotesque-latin-600-normal.woff2",
-  "fonts/bricolage-grotesque-latin-800-normal.woff2", "manifest.webmanifest", "icons/logo.svg", "icons/icon-192.png", "icons/icon-512.png"];
+  "fonts/bricolage-grotesque-latin-800-normal.woff2", "manifest.webmanifest", "icons/logo.svg", "icons/mic.jpg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));
