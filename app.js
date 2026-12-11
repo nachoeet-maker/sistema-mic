@@ -201,6 +201,7 @@
       '<button data-a="callar">⏹ Callar</button>' +
       '<button data-a="exp">💾 Guardar copia de datos</button>' +
       '<button data-a="imp">📂 Cargar copia de datos</button>' +
+      '<button data-a="pegar">📋 Pegar datos copiados</button>' +
       '<label>Resumen de la mañana <input type="time" data-k="manana" value="' + c.manana + '"></label>' +
       '<label>Cierre de la noche <input type="time" data-k="noche" value="' + c.noche + '"></label>' +
       '<label>Silencio desde <input type="time" data-k="silDesde" value="' + c.silDesde + '"></label>' +
@@ -223,12 +224,30 @@
       else if (a === "callar") N.stopSpeaking();
       else if (a === "exp") exportar();
       else if (a === "imp") N.pickImport();
+      else if (a === "pegar") { p.remove(); pegar(); }
       else if (a === "probar") { programar(); var l = []; l.push({ id: "prueba", at: Date.now() + 10000, title: "Prueba", text: "Hola, Nach. Así te voy a avisar cada pendiente.", pitch: 1.1, rate: 1 });
         try { N.setReminders(JSON.stringify(l)); setTimeout(programar, 15000); } catch (x) {} toast(N.web ? "Esperá 10 segundos" : "Bloqueá la pantalla y esperá 10 segundos"); }
       else if (a === "bundle") N.uploadBundle();
       else if (a === "salir") N.logout();
       else if (a === "act") N.openExternal("https://github.com/nachoeet-maker/Briefing-app/releases/latest");
       else if (a === "cerrar") p.remove();
+    });
+  }
+
+  function pegar() {
+    var o = document.createElement("div"); o.id = "nachPegar";
+    o.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px";
+    o.innerHTML = '<div style="background:#fff;color:#1a1a1a;border-radius:16px;padding:16px;width:100%;max-width:520px;font-size:16px;color-scheme:light">' +
+      '<b>Pegar datos del Briefing viejo</b><p style="margin:6px 0 8px;font-size:14px">Mantené apretado adentro del cuadro y elegí <b>Pegar</b>. Después tocá <b>Cargar</b>.</p>' +
+      '<textarea style="width:100%;height:160px;box-sizing:border-box;font-size:12px;border:1px solid #bbb;border-radius:8px;padding:6px"></textarea>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button data-p="no" style="font-size:16px;padding:8px 14px">Cancelar</button><button data-p="si" style="font-size:16px;padding:8px 14px;font-weight:700">Cargar</button></div></div>';
+    document.body.appendChild(o);
+    var ta = o.querySelector("textarea");
+    try { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { if (t && !ta.value) ta.value = t; }, function () {}); } catch (e) {}
+    o.addEventListener("click", function (e) {
+      var b = e.target.getAttribute && e.target.getAttribute("data-p");
+      if (b === "no") o.remove();
+      else if (b === "si") { var t = ta.value.trim(); if (!t) { toast("El cuadro está vacío"); return; } o.remove(); window.__nachImport(t); }
     });
   }
 

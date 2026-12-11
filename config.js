@@ -1,6 +1,6 @@
 /* Sistema Mic · configuración pública (sin datos personales). */
 window.MIC_CFG = {
-  version: "2.0",
+  version: "2.1",
   url: "https://maveqbotyooczvlmqoqy.supabase.co",
   key: "sb_publishable_jNJNa6R5QsflV5kYrgn2rw_j9-7IoYT", // clave pública: sin sesión no puede leer ni escribir nada
   bucket: "sistema-mic",   // depósito privado en Supabase
