@@ -278,4 +278,78 @@
     setTimeout(guardar, 5000);           // primera copia y recordatorios, cuando el Briefing ya cargó
     setInterval(programar, 30 * 60000);  // cada media hora vuelve a armar los avisos
   });
+
+  /* ---------- 8. Clima según dónde estás y noticias del día ---------- */
+  var CIUDADES = { sf: { n: "Santa Fe", la: -31.633, lo: -60.700 }, sj: { n: "San Justo", la: -30.789, lo: -60.592 } };
+  function porDia() { var d = new Date().getDay(); return (d === 4 || d === 5) ? CIUDADES.sj : CIUDADES.sf; }
+  function km(a, b, c, d) { var r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371; }
+  function lugar(cb) {
+    var f = porDia(), listo = false;
+    var t = setTimeout(function () { if (!listo) { listo = true; cb(f.la, f.lo, f.n); } }, 8000);
+    try {
+      navigator.geolocation.getCurrentPosition(function (p) {
+        if (listo) return; listo = true; clearTimeout(t);
+        var la = p.coords.latitude, lo = p.coords.longitude, n = "donde estás";
+        Object.keys(CIUDADES).forEach(function (k) { var c = CIUDADES[k]; if (km(la, lo, c.la, c.lo) < 40) n = c.n; });
+        cb(la, lo, n);
+      }, function () { if (!listo) { listo = true; clearTimeout(t); cb(f.la, f.lo, f.n); } }, { maximumAge: 1800000, timeout: 7000 });
+    } catch (e) { if (!listo) { listo = true; clearTimeout(t); cb(f.la, f.lo, f.n); } }
+  }
+  function tipo(c) { if (c <= 1) return "sol"; if (c === 2) return "parcial"; if (c === 45 || c === 48) return "niebla"; if (c >= 95) return "tormenta";
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return "lluvia"; return "nublado"; }
+  var EMO = { sol: "☀️", parcial: "⛅", nublado: "☁️", lluvia: "🌧️", tormenta: "⛈️", niebla: "🌫️" };
+  function guardarCache(k, o) { try { caches.open("clima-cache").then(function (c) { c.put("/" + k, new Response(JSON.stringify(o))); }); } catch (e) {} }
+  function leerCache(k) { try { return caches.open("clima-cache").then(function (c) { return c.match("/" + k); }).then(function (r) { return r ? r.json() : null; }); } catch (e) { return Promise.resolve(null); } }
+  function caja(id) {
+    var h = document.getElementById("c-hoy"); if (!h) return null;
+    var e = document.getElementById(id);
+    if (!e) { e = document.createElement("div"); e.id = id; e.style.cssText = "margin:6px 0 8px;font-size:15px;line-height:1.4";
+      var ref = document.getElementById("cwM") || h.querySelector("h2"); ref.parentNode.insertBefore(e, ref.nextSibling); }
+    return e;
+  }
+  function pintarClima(o) {
+    if (!o) return; var e = caja("micClima"); if (!e) return;
+    var hoy = new Date(), d = hoy.toISOString().slice(0, 10), hh = hoy.getHours();
+    try { if (typeof FC !== "undefined") { (o.dias || []).forEach(function (x) { FC[x.d] = [x.k, x.max]; }); FCLOC = o.lugar; if (typeof bgFondos === "function") bgFondos(); } } catch (x) {}
+    var hs = (o.horas || []).filter(function (x) { return x.d === d && x.h >= hh; }).filter(function (x, i) { return i % 3 === 0; }).slice(0, 6);
+    var dia = (o.dias || [])[0] || {};
+    e.innerHTML = "<b>" + (EMO[o.k] || "") + " " + Math.round(o.temp) + "° ahora en " + o.lugar + "</b> · máx " + Math.round(dia.max) + "° / mín " + Math.round(dia.min) + "°" +
+      (dia.lluvia ? " · lluvia " + dia.lluvia + "%" : "") +
+      '<div style="display:flex;gap:10px;overflow-x:auto;margin-top:4px;font-size:13px">' + hs.map(function (x) {
+        return "<span style=\"white-space:nowrap\">" + String(x.h).padStart(2, "0") + " h " + (EMO[x.k] || "") + " " + Math.round(x.t) + "°" + (x.p >= 30 ? " 💧" + x.p + "%" : "") + "</span>"; }).join("") + "</div>" +
+      '<div style="font-size:11px;opacity:.7">Actualizado ' + new Date(o.ts).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) + "</div>";
+  }
+  function clima() {
+    leerCache("clima").then(pintarClima);
+    if (!navigator.onLine) return;
+    lugar(function (la, lo, n) {
+      var u = "https://api.open-meteo.com/v1/forecast?latitude=" + la.toFixed(3) + "&longitude=" + lo.toFixed(3) +
+        "&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code" +
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3";
+      fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+        var o = { ts: Date.now(), lugar: n, temp: j.current.temperature_2m, k: tipo(j.current.weather_code), dias: [], horas: [] };
+        j.daily.time.forEach(function (d, i) { o.dias.push({ d: d, k: tipo(j.daily.weather_code[i]), max: j.daily.temperature_2m_max[i], min: j.daily.temperature_2m_min[i], lluvia: j.daily.precipitation_probability_max[i] }); });
+        j.hourly.time.forEach(function (t, i) { o.horas.push({ d: t.slice(0, 10), h: +t.slice(11, 13), t: j.hourly.temperature_2m[i], p: j.hourly.precipitation_probability[i] || 0, k: tipo(j.hourly.weather_code[i]) }); });
+        guardarCache("clima", o); pintarClima(o);
+      }).catch(function () {});
+    });
+  }
+  function bloque(titulo, grupos) {
+    return '<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:700">' + titulo + '</summary>' + grupos.map(function (g) {
+      return '<div style="margin-top:6px"><b>' + g.n + '</b>' + g.items.slice(0, 4).map(function (x) {
+        return '<div style="margin:3px 0"><a href="' + x.l.replace(/"/g, "") + '" target="_blank" rel="noopener" style="color:inherit">' +
+          x.t.replace(/</g, "&lt;") + '</a> <span style="font-size:11px;opacity:.7">' + (x.f || "").replace(/</g, "&lt;") + '</span></div>'; }).join("") + '</div>'; }).join("") + "</details>";
+  }
+  function pintarNoticias(o) {
+    if (!o || !o.grupos) return; var e = caja("micNoticias"); if (!e) return;
+    e.innerHTML = bloque("📰 Noticias de hoy", o.grupos) + ((o.salidas && o.salidas.length) ? bloque("🎉 Salidas y eventos", o.salidas) : "");
+  }
+  function noticias() {
+    leerCache("noticias").then(pintarNoticias);
+    if (!navigator.onLine) return;
+    fetch("noticias.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) { if (o) { guardarCache("noticias", o); pintarNoticias(o); } }).catch(function () {});
+  }
+  function extras() { try { clima(); } catch (e) {} try { noticias(); } catch (e) {} }
+  window.addEventListener("load", function () { setTimeout(extras, 1500); setInterval(extras, 30 * 60000); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(extras, 1000); });
 })();
