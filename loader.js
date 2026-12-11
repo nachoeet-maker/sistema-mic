@@ -50,7 +50,7 @@
       estado("Trayendo tu Briefing…");
       try { await window.__micTraer(); } catch (e) {}
       try { return abrir(await bajarBriefing()); }
-      catch (e) { if (!guardado) { estado("No encontré tu Briefing en Supabase todavía. Revisá que esté subido en sistema-mic/briefing.html."); return; } }
+      catch (e) { if (!guardado) { var q = (sesion.user && sesion.user.email) || "?"; estado("No encontré tu Briefing en Supabase todavía. Revisá que esté subido en sistema-mic/briefing.html. (Detalle: " + ((e && (e.message || e.statusCode || e.name)) || e) + " · entraste como " + q + ")"); return; } }
     }
     if (guardado) return abrir(guardado);
     mostrarIngreso();
