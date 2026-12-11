@@ -29,6 +29,7 @@
 
   async function bajarBriefing() {
     var r = await sb.storage.from(C.bucket).download(C.app);
+    if (r.error) r = await sb.storage.from(C.bucket).download(C.app.replace(/\.html$/, ""));
     if (r.error) throw r.error;
     var html = await r.data.text();
     var c = await caches.open(C.cache);
