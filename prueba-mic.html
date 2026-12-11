@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prueba de charla con Mic</title><meta name="robots" content="noindex">
 <style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#E9F4F1;color:#1a1a1a;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:20px}h1{font-size:28px;margin:0 0 8px}p{max-width:30em;margin:0 auto 12px}#hecho{background:#fff;border-radius:12px;padding:10px 14px;margin:10px auto;max-width:30em;display:none}#hecho button{font:inherit;margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid #bbb;background:#f6f6f6}</style></head>
-<body><div><h1>Charla de prueba con Mic</h1><p>Tocá <b>Iniciar llamada</b> abajo, aceptá el micrófono y pedile algo, por ejemplo: «nuevo objetivo para el ámbito de Pedro». Cuando termine, tocá <b>Finalizar</b>.</p><div id="hecho"></div></div>
+<body><div><h1>Charla de prueba con Mic</h1><p>Tocá <b>Iniciar llamada</b> abajo, aceptá el micrófono y pedile algo, por ejemplo: «un proyecto nuevo en el objetivo de las voces de Vale» o «una tarea para mañana a las 10 en el ámbito de Vale». Cuando termine, tocá <b>Finalizar</b>.</p><div id="hecho"></div></div>
 <elevenlabs-convai agent-id="agent_7001m9jrntjqfesrg4bx99qmgkmc"></elevenlabs-convai>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 <script>
@@ -32,8 +32,50 @@
     box.append(l, b);
     return "Listo: objetivo creado en el ámbito de " + QUIEN[a] + ", con fecha límite " + f + ".";
   }
+  const fecha = v => /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "";
+  const hora = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "").trim()); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
+  const area = n => { const t = norm(n); return AMB.findIndex(ws => ws.some(w => t.includes(w))); };
+  function cargar() { return JSON.parse(localStorage.getItem("items") || "[]"); }
+  function guardarItem(it, txt) {
+    const items = cargar(); items.push(it);
+    localStorage.setItem("items", JSON.stringify(items)); localStorage.setItem("mic-cambio", String(Date.now()));
+    box.style.display = "block"; box.textContent = "";
+    const l = document.createElement("div"); l.textContent = "✔ " + txt;
+    const b = document.createElement("button"); b.textContent = "Deshacer";
+    b.onclick = () => { try { localStorage.setItem("items", JSON.stringify(cargar().filter(x => x.id !== it.id))); localStorage.setItem("mic-cambio", String(Date.now())); l.textContent = "Lo deshice."; b.remove(); } catch (e) {} };
+    box.append(l, b);
+  }
+  function buscar(items, a, tipos, txt) {
+    const t = norm(txt), L = items.filter(x => tipos.includes(x.ty) && x.a === a && !x.done);
+    return L.filter(x => norm(x.n).includes(t) || t.includes(norm(x.n))).concat(L.filter(x => { const w = t.split(/\s+/).filter(z => z.length > 3); return w.length && w.every(z => norm(x.n).includes(z)); }));
+  }
+  function crear_proyecto(p) {
+    const a = area(p.ambito); if (a < 0) return "No encontré el ámbito «" + p.ambito + "».";
+    const nombre = String(p.proyecto || "").trim(); if (!nombre) return "Falta el nombre del proyecto.";
+    let items; try { items = cargar(); } catch (e) { return "No pude leer tus datos."; }
+    const ob = buscar(items, a, ["o"], p.objetivo);
+    if (!ob.length) { const os = items.filter(x => x.ty === "o" && x.a === a && !x.done).map(x => x.n); return os.length ? "No encontré ese objetivo. Los objetivos de " + QUIEN[a] + " son: " + os.join(" | ") : QUIEN[a] + " todavía no tiene objetivos. Hay que crear uno primero."; }
+    const o = ob[0], f0 = fecha(p.fecha_inicio) || hoy(), f1 = fecha(p.fecha_limite) || o.f1 || "2027-12-31";
+    guardarItem({ id: "vp-" + Date.now().toString(36), ty: "p", a: a, n: nombre, par: o.id, f0: f0, f1: f1, est: "e", done: false, cre: hoy(), st: [] }, "Proyecto nuevo para " + QUIEN[a] + ": " + nombre + " (en «" + o.n + "», del " + f0 + " al " + f1 + ")");
+    return "Listo: proyecto «" + nombre + "» creado dentro del objetivo «" + o.n + "», del " + f0 + " al " + f1 + ".";
+  }
+  function crear_tarea(p) {
+    const a = area(p.ambito); if (a < 0) return "No encontré el ámbito «" + p.ambito + "».";
+    const n = String(p.tarea || "").trim(); if (!n) return "Falta qué hay que hacer.";
+    const f = fecha(p.fecha), h0 = hora(p.hora), h1 = hora(p.hora_fin);
+    if (!f || !h0) return "Falta la fecha o la hora. Preguntale a Nach y volvé a intentar.";
+    let items; try { items = cargar(); } catch (e) { return "No pude leer tus datos."; }
+    let par = "", dentro = "";
+    if (String(p.dentro_de || "").trim()) {
+      const m = buscar(items, a, ["p", "m"], p.dentro_de);
+      if (!m.length) { const ps = items.filter(x => (x.ty === "p" || x.ty === "m") && x.a === a && !x.done).map(x => x.n).slice(0, 8); return "No encontré «" + p.dentro_de + "» en " + QUIEN[a] + "." + (ps.length ? " Opciones: " + ps.join(" | ") : ""); }
+      par = m[0].id; dentro = m[0].n;
+    }
+    guardarItem({ id: "vt-" + Date.now().toString(36), ty: "t", a: a, n: n, par: par, f1: f, est: "r", done: false, cre: hoy(), dur: "", fr: "d", h0: h0, h1: h1, cal: "" }, "Tarea nueva para " + QUIEN[a] + ": " + n + " (" + f + " a las " + h0 + (h1 ? " hasta " + h1 : "") + (dentro ? ", en «" + dentro + "»" : "") + ")");
+    return "Listo: tarea «" + n + "» para el " + f + " a las " + h0 + (h1 ? " hasta las " + h1 : "") + (dentro ? ", dentro de «" + dentro + "»" : "") + ".";
+  }
   const w = document.querySelector("elevenlabs-convai");
-  w.addEventListener("elevenlabs-convai:call", ev => { ev.detail.config.clientTools = { crear_objetivo }; });
+  w.addEventListener("elevenlabs-convai:call", ev => { ev.detail.config.clientTools = { crear_objetivo, crear_proyecto, crear_tarea }; });
 }
 </script>
 </body></html>
