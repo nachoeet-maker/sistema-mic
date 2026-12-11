@@ -4,7 +4,7 @@ window.MIC_CFG = {
   url: "https://maveqbotyooczvlmqoqy.supabase.co",
   key: "sb_publishable_jNJNa6R5QsflV5kYrgn2rw_j9-7IoYT", // clave pública: sin sesión no puede leer ni escribir nada
   bucket: "sistema-mic",   // depósito privado en Supabase
-  app: "app/briefing.html", // tu Briefing (privado)
+  app: "briefing.html", // tu Briefing (privado)
   estado: "datos/estado.json", // tus datos sincronizados (privado)
   cache: "mic-bundle"
 };
