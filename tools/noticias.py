@@ -7,7 +7,7 @@ Q = "hl=es-419&gl=AR&ceid=AR:es-419"
 GRUPOS = [
     ("Argentina", BASE + "?" + Q),
     ("Santa Fe", BASE + "/search?q=" + urllib.parse.quote('"Santa Fe" provincia when:1d') + "&" + Q),
-    ("Economía", BASE + "/search?q=" + urllib.parse.quote("dólar economía Argentina when:1d") + "&" + Q),
+    ("Economía", BASE + "/search?q=" + urllib.parse.quote("economía Argentina dólar when:2d") + "&" + Q),
     ("River", BASE + "/search?q=" + urllib.parse.quote('"River Plate" when:2d') + "&" + Q),
 ]
 SALIDAS = [
