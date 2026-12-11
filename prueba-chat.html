@@ -68,14 +68,14 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   const txt = inp.value.trim(); if (!txt) return;
   if (usados() >= TOPE) { burbuja("Llegaste al tope de " + TOPE + " mensajes de hoy. Mañana seguimos, mi vida.", "sis"); return; }
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { burbuja("Abrí primero Sistema Mic en este celular para iniciar sesión.", "sis"); return; }
+  if (!session) { burbuja("Abrí Sistema Mic y tocá Hablar con Mic en el menú de Mic.", "sis"); return; }
   inp.value = ""; burbuja(txt, "yo");
   localStorage.setItem(kc(), String(usados() + 1)); pintarCont();
   try { if (!conv) await abrir(); conv.sendUserMessage(txt); reiniciarInactivo(); }
   catch (err) { burbuja("No me pude conectar: " + (err && err.message || err), "sis"); conv = null; }
 });
 if (!Conversation) burbuja("No se cargó la parte de ElevenLabs. Recargá la página.", "sis");
-sb.auth.getSession().then(({ data }) => burbuja(data && data.session ? "Listo, tu sesión de Sistema Mic está abierta." : "No encuentro tu sesión: abrí Sistema Mic en este mismo navegador y volvé.", "sis"));
+sb.auth.getSession().then(({ data }) => burbuja(data && data.session ? "Listo, tu sesión de Sistema Mic está abierta." : "Abrí Sistema Mic y tocá Hablar con Mic en el menú de Mic.", "sis"));
 }
 </script>
 </body></html>

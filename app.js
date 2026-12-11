@@ -368,4 +368,17 @@
   function extras() { try { clima(); } catch (e) {} try { noticias(); } catch (e) {} }
   window.addEventListener("load", function () { setTimeout(extras, 1500); setTimeout(mover, 2000); setInterval(extras, 30 * 60000); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(extras, 1000); });
+  // «Hablar con Mic» del menú de Mic: abre el chat escrito con su voz adentro de Sistema Mic (misma sesión).
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest('button[data-m="hab"]'); if (!b) return;
+    ev.stopPropagation(); ev.preventDefault();
+    var menu = b.parentElement; if (menu) menu.hidden = true;
+    if (document.getElementById("micChat")) return;
+    var antes = LS.getItem("mic-cambio");
+    var cap = document.createElement("div"); cap.id = "micChat";
+    cap.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#E9F4F1;display:flex;flex-direction:column";
+    cap.innerHTML = '<button type="button" aria-label="Cerrar" style="position:absolute;top:8px;right:10px;z-index:1;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)">✕</button><iframe src="prueba-chat.html" title="Hablar con Mic" style="flex:1;border:0;width:100%"></iframe>';
+    cap.querySelector("button").onclick = function () { cap.remove(); if (LS.getItem("mic-cambio") !== antes) location.reload(); };
+    document.body.appendChild(cap);
+  }, true);
 })();
