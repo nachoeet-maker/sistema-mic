@@ -300,56 +300,72 @@
   var EMO = { sol: "☀️", parcial: "⛅", nublado: "☁️", lluvia: "🌧️", tormenta: "⛈️", niebla: "🌫️" };
   function guardarCache(k, o) { try { caches.open("clima-cache").then(function (c) { c.put("/" + k, new Response(JSON.stringify(o))); }); } catch (e) {} }
   function leerCache(k) { try { return caches.open("clima-cache").then(function (c) { return c.match("/" + k); }).then(function (r) { return r ? r.json() : null; }); } catch (e) { return Promise.resolve(null); } }
-  function caja(id) {
-    var h = document.getElementById("c-hoy"); if (!h) return null;
-    var e = document.getElementById(id);
-    if (!e) { e = document.createElement("div"); e.id = id; e.style.cssText = "margin:6px 0 8px;font-size:15px;line-height:1.4";
-      var ref = document.getElementById("cwM") || h.querySelector("h2"); ref.parentNode.insertBefore(e, ref.nextSibling); }
-    return e;
-  }
+  function hoyAR() { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  // El clima elige solo la opción que corresponde entre las del cronograma de HOY.
   function pintarClima(o) {
-    if (!o) return; var e = caja("micClima"); if (!e) return;
-    var hoy = new Date(), d = hoy.toISOString().slice(0, 10), hh = hoy.getHours();
-    try { if (typeof FC !== "undefined") { (o.dias || []).forEach(function (x) { FC[x.d] = [x.k, x.max]; }); FCLOC = o.lugar; if (typeof bgFondos === "function") bgFondos(); } } catch (x) {}
-    var hs = (o.horas || []).filter(function (x) { return x.d === d && x.h >= hh; }).filter(function (x, i) { return i % 3 === 0; }).slice(0, 6);
-    var dia = (o.dias || [])[0] || {};
-    e.innerHTML = "<b>" + (EMO[o.k] || "") + " " + Math.round(o.temp) + "° ahora en " + o.lugar + "</b> · máx " + Math.round(dia.max) + "° / mín " + Math.round(dia.min) + "°" +
-      (dia.lluvia ? " · lluvia " + dia.lluvia + "%" : "") +
-      '<div style="display:flex;gap:10px;overflow-x:auto;margin-top:4px;font-size:13px">' + hs.map(function (x) {
-        return "<span style=\"white-space:nowrap\">" + String(x.h).padStart(2, "0") + " h " + (EMO[x.k] || "") + " " + Math.round(x.t) + "°" + (x.p >= 30 ? " 💧" + x.p + "%" : "") + "</span>"; }).join("") + "</div>" +
-      '<div style="font-size:11px;opacity:.7">Actualizado ' + new Date(o.ts).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) + "</div>";
+    if (!o) return;
+    try { if (typeof FC !== "undefined") { (o.dias || []).forEach(function (x) { FC[x.d] = [x.k, Math.round(x.max)]; }); FCLOC = o.lugar; if (typeof bgFondos === "function") bgFondos(); } } catch (x) {}
   }
   function clima() {
     leerCache("clima").then(pintarClima);
     if (!navigator.onLine) return;
     lugar(function (la, lo, n) {
       var u = "https://api.open-meteo.com/v1/forecast?latitude=" + la.toFixed(3) + "&longitude=" + lo.toFixed(3) +
-        "&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code" +
-        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3";
+        "&daily=weather_code,temperature_2m_max&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=7";
       fetch(u).then(function (r) { return r.json(); }).then(function (j) {
-        var o = { ts: Date.now(), lugar: n, temp: j.current.temperature_2m, k: tipo(j.current.weather_code), dias: [], horas: [] };
-        j.daily.time.forEach(function (d, i) { o.dias.push({ d: d, k: tipo(j.daily.weather_code[i]), max: j.daily.temperature_2m_max[i], min: j.daily.temperature_2m_min[i], lluvia: j.daily.precipitation_probability_max[i] }); });
-        j.hourly.time.forEach(function (t, i) { o.horas.push({ d: t.slice(0, 10), h: +t.slice(11, 13), t: j.hourly.temperature_2m[i], p: j.hourly.precipitation_probability[i] || 0, k: tipo(j.hourly.weather_code[i]) }); });
+        var o = { ts: Date.now(), lugar: n === "donde estás" ? n : "en " + n, dias: [] };
+        j.daily.time.forEach(function (d, i) { o.dias.push({ d: d, k: tipo(j.daily.weather_code[i]), max: j.daily.temperature_2m_max[i] }); });
         guardarCache("clima", o); pintarClima(o);
       }).catch(function () {});
     });
   }
-  function bloque(titulo, grupos) {
-    return '<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:700">' + titulo + '</summary>' + grupos.map(function (g) {
-      return '<div style="margin-top:6px"><b>' + g.n + '</b>' + g.items.slice(0, 4).map(function (x) {
-        return '<div style="margin:3px 0"><a href="' + x.l.replace(/"/g, "") + '" target="_blank" rel="noopener" style="color:inherit">' +
-          x.t.replace(/</g, "&lt;") + '</a> <span style="font-size:11px;opacity:.7">' + (x.f || "").replace(/</g, "&lt;") + '</span></div>'; }).join("") + '</div>'; }).join("") + "</details>";
-  }
-  function pintarNoticias(o) {
-    if (!o || !o.grupos) return; var e = caja("micNoticias"); if (!e) return;
-    e.innerHTML = bloque("📰 Noticias de hoy", o.grupos) + ((o.salidas && o.salidas.length) ? bloque("🎉 Salidas y eventos", o.salidas) : "");
+  // Noticias y charlas, y Eventos, adentro del botón flotante de Mic (se guardan donde Mic ya los lee).
+  var CAT = { "Argentina": "Actualidad", "Santa Fe": "Santa Fe", "Economía": "Economía", "River": "Fútbol" };
+  function volcar(o) {
+    if (!o || !o.grupos) return;
+    var k = hoyAR(), bz;
+    try { bz = JSON.parse(LS.getItem("mic-buzon-cache") || "null"); } catch (e) { bz = null; }
+    bz = bz || {}; bz.msgs = bz.msgs || []; bz.charlas = bz.charlas || {}; bz.eventos = bz.eventos || {};
+    var ch = (bz.charlas[k] || []).filter(function (x) { return !x.auto; });
+    o.grupos.forEach(function (g) { g.items.slice(0, 2).forEach(function (x) { ch.push({ cat: CAT[g.n] || g.n, t: x.t, txt: x.f ? "Lo cuenta " + x.f + "." : "", p: "", auto: 1 }); }); });
+    bz.charlas[k] = ch;
+    var ev = (bz.eventos[k] || []).filter(function (x) { return !x.auto; });
+    (o.salidas || []).forEach(function (g) { g.items.slice(0, 4).forEach(function (x) { ev.push({ t: x.t, h: "", l: (g.n.replace("Salidas en ", "")) + (x.f ? " · " + x.f : ""), p: "", auto: 1 }); }); });
+    bz.eventos[k] = ev;
+    var nuevo = JSON.stringify(bz);
+    if (nuevo !== LS.getItem("mic-buzon-cache")) LS.setItem("mic-buzon-cache", nuevo);
   }
   function noticias() {
-    leerCache("noticias").then(pintarNoticias);
     if (!navigator.onLine) return;
-    fetch("noticias.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) { if (o) { guardarCache("noticias", o); pintarNoticias(o); } }).catch(function () {});
+    fetch("noticias.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(volcar).catch(function () {});
+  }
+  // Botones que se pueden mover con el dedo (Mic, y parlante con configuración).
+  function arrastrable(el, clave) {
+    if (!el || el._mov) return; el._mov = 1;
+    try { var g = JSON.parse(LS.getItem(clave) || "null"); if (g) poner(el, g.x * innerWidth, g.y * innerHeight); } catch (e) {}
+    var x0, y0, l0, t0, mov = false, act = false;
+    el.style.touchAction = "none";
+    el.addEventListener("pointerdown", function (e) { act = true; mov = false; x0 = e.clientX; y0 = e.clientY; var r = el.getBoundingClientRect(); l0 = r.left; t0 = r.top; });
+    window.addEventListener("pointermove", function (e) {
+      if (!act) return; var dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!mov && Math.abs(dx) + Math.abs(dy) < 10) return; mov = true; poner(el, l0 + dx, t0 + dy);
+    });
+    window.addEventListener("pointerup", function () {
+      if (!act) return; act = false;
+      if (mov) { var r = el.getBoundingClientRect(); LS.setItem(clave, JSON.stringify({ x: r.left / innerWidth, y: r.top / innerHeight })); }
+    });
+    el.addEventListener("click", function (e) { if (mov) { e.stopPropagation(); e.preventDefault(); mov = false; } }, true);
+  }
+  function poner(el, x, y) {
+    var r = el.getBoundingClientRect();
+    x = Math.max(4, Math.min(innerWidth - r.width - 4, x)); y = Math.max(4, Math.min(innerHeight - r.height - 4, y));
+    el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto"; el.style.bottom = "auto";
+  }
+  function mover() {
+    arrastrable(document.getElementById("nachFab"), "mic-pos-botones");
+    var m = document.getElementById("micFab"); if (m && !m.hidden) arrastrable(m, "mic-pos-mic"); else setTimeout(mover, 1500);
   }
   function extras() { try { clima(); } catch (e) {} try { noticias(); } catch (e) {} }
-  window.addEventListener("load", function () { setTimeout(extras, 1500); setInterval(extras, 30 * 60000); });
+  window.addEventListener("load", function () { setTimeout(extras, 1500); setTimeout(mover, 2000); setInterval(extras, 30 * 60000); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(extras, 1000); });
 })();
