@@ -50,7 +50,7 @@
       estado("Trayendo tu Briefing…");
       try { await window.__micTraer(); } catch (e) {}
       try { return abrir(await bajarBriefing()); }
-      catch (e) { if (!guardado) { estado("No encontré tu Briefing en Supabase todavía. Revisá que esté subido en sistema-mic/app/briefing.html."); return; } }
+      catch (e) { if (!guardado) { estado("No encontré tu Briefing en Supabase todavía. Revisá que esté subido en sistema-mic/briefing.html."); return; } }
     }
     if (guardado) return abrir(guardado);
     mostrarIngreso();
