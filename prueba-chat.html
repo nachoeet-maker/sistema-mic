@@ -10,10 +10,12 @@ header{padding:14px 16px 6px}h1{font-size:24px;margin:0}small{color:#555}
 form{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #ddd}
 input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid #bbb}
 form button{font:inherit;padding:10px 16px;border-radius:12px;border:0;background:#1a6b5a;color:#fff}
+#ingreso{margin:0 14px;background:#fff;border-radius:12px;padding:10px 12px}#ingreso[hidden]{display:none}#ingreso input{width:100%;box-sizing:border-box;margin:6px 0}#ingreso button{font:inherit;padding:8px 14px;border-radius:12px;border:0;background:#1a6b5a;color:#fff}
 #hecho{display:none;margin:0 14px;background:#fff;border-radius:12px;padding:8px 12px}
 </style></head>
 <body>
 <header><h1>Hablar con Mic</h1><small id="cont"></small></header>
+<div id="ingreso" hidden><b>Una sola vez en este celular</b><br><small>Poné tu mail, tocá el enlace que te llega y volvé a Sistema Mic. Queda abierto para siempre.</small><input id="mail" type="email" placeholder="Tu mail de Sistema Mic" autocomplete="email"><button id="mandar" type="button">Mandarme el enlace</button><div id="ingEst"></div></div>
 <div id="hecho"></div>
 <div id="log"><div class="m sis">Escribile a Mic. Te contesta con su voz.</div></div>
 <form id="f"><input id="t" placeholder="Escribile a Mic…" autocomplete="off"><button>Enviar</button></form>
@@ -68,14 +70,23 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   const txt = inp.value.trim(); if (!txt) return;
   if (usados() >= TOPE) { burbuja("Llegaste al tope de " + TOPE + " mensajes de hoy. Mañana seguimos, mi vida.", "sis"); return; }
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { burbuja("Abrí Sistema Mic y tocá Hablar con Mic en el menú de Mic.", "sis"); return; }
+  if (!session) { sinSesion(); return; }
   inp.value = ""; burbuja(txt, "yo");
   localStorage.setItem(kc(), String(usados() + 1)); pintarCont();
   try { if (!conv) await abrir(); conv.sendUserMessage(txt); reiniciarInactivo(); }
   catch (err) { burbuja("No me pude conectar: " + (err && err.message || err), "sis"); conv = null; }
 });
 if (!Conversation) burbuja("No se cargó la parte de ElevenLabs. Recargá la página.", "sis");
-sb.auth.getSession().then(({ data }) => burbuja(data && data.session ? "Listo, tu sesión de Sistema Mic está abierta." : "Abrí Sistema Mic y tocá Hablar con Mic en el menú de Mic.", "sis"));
+const ing = document.getElementById("ingreso");
+document.getElementById("mandar").onclick = async () => {
+  const mail = document.getElementById("mail").value.trim(), est = document.getElementById("ingEst"); if (!mail) return;
+  est.textContent = "Enviando…";
+  const r = await sb.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, "") } });
+  est.textContent = r.error ? "No pude enviarlo: " + r.error.message : "Listo. Abrí el mail en este celular, tocá el enlace y volvé a Sistema Mic.";
+};
+const sinSesion = () => { ing.hidden = false; burbuja("Este celular no tiene tu sesión abierta. Entrá una sola vez con tu mail acá arriba.", "sis"); };
+sb.auth.onAuthStateChange((ev, s) => { if (ev === "SIGNED_IN" && s && !ing.hidden) { ing.hidden = true; burbuja("Listo, ya entraste. Escribile a Mic.", "sis"); } });
+sb.auth.getSession().then(({ data }) => { if (data && data.session) burbuja("Listo, tu sesión de Sistema Mic está abierta.", "sis"); else sinSesion(); });
 }
 </script>
 </body></html>
