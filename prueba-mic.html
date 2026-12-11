@@ -1,8 +1,39 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prueba de charla con Mic</title><meta name="robots" content="noindex">
-<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#E9F4F1;color:#1a1a1a;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:20px}h1{font-size:28px;margin:0 0 8px}p{max-width:30em;margin:0 auto 12px}</style></head>
-<body><div><h1>Charla de prueba con Mic</h1><p>Tocá <b>Iniciar llamada</b> abajo, aceptá el micrófono y charlá más o menos 1 minuto. Después tocá <b>Finalizar</b>.</p></div>
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#E9F4F1;color:#1a1a1a;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:20px}h1{font-size:28px;margin:0 0 8px}p{max-width:30em;margin:0 auto 12px}#hecho{background:#fff;border-radius:12px;padding:10px 14px;margin:10px auto;max-width:30em;display:none}#hecho button{font:inherit;margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid #bbb;background:#f6f6f6}</style></head>
+<body><div><h1>Charla de prueba con Mic</h1><p>Tocá <b>Iniciar llamada</b> abajo, aceptá el micrófono y pedile algo, por ejemplo: «nuevo objetivo para el ámbito de Pedro». Cuando termine, tocá <b>Finalizar</b>.</p><div id="hecho"></div></div>
 <elevenlabs-convai agent-id="agent_7001m9jrntjqfesrg4bx99qmgkmc"></elevenlabs-convai>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+<script>
+{
+  const AMB = [["proyectos","josi","joseias"],["conflictos","problemas","lore","lorena"],["religion","fe","cele","celeste"],["cultura","musica","arte","meli","melina"],["salud","higiene","tramites","nere","nerea"],["hogar","social","viajes","vestimenta","marinita","marina"],["trabajo","educacion","vale","valentina"],["deporte","ejercicio","anto","antonela"],["tecnicas","habilidades","sofi","sofia"],["finanzas","economia","negocios","compras","plata","ari","ariana"],["orden","limpieza","mantenimiento","jardineria","ivo","ivana"],["cocina","gastronomia","maggie"],["mateo","matu"],["vehiculos","moto","fran","franco"],["briefings","briefing","pedro"],["tareas","nai","nair"]];
+  const QUIEN = ["Josi","Lore","Cele","Meli","Nere","Marinita","Vale","Anto","Sofi","Ari","Ivo","Maggie","Matu","Fran","Pedro","Nai"];
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const box = document.getElementById("hecho");
+  function crear_objetivo(p) {
+    const t = norm(p.ambito), a = AMB.findIndex(ws => ws.some(w => t.includes(w)));
+    if (a < 0) return "No encontré el ámbito «" + p.ambito + "». Pedile que lo diga de otra forma.";
+    const texto = String(p.objetivo || "").trim();
+    if (!texto) return "Falta el texto del objetivo.";
+    const f = /^\d{4}-\d{2}-\d{2}$/.test(p.fecha_limite || "") ? p.fecha_limite : "2027-12-31";
+    let items = [];
+    try { items = JSON.parse(localStorage.getItem("items") || "[]"); } catch (e) { return "No pude leer tus datos."; }
+    const it = { id: "vo-" + Date.now().toString(36), ty: "o", a: a, n: texto, par: "", f1: f, est: "e", done: false, cre: hoy(), ind: "" };
+    items.push(it);
+    localStorage.setItem("items", JSON.stringify(items));
+    localStorage.setItem("mic-cambio", String(Date.now()));
+    box.style.display = "block";
+    box.textContent = "";
+    const l = document.createElement("div"); l.textContent = "✔ Objetivo nuevo para " + QUIEN[a] + ": " + texto + " (hasta " + f + ")";
+    const b = document.createElement("button"); b.textContent = "Deshacer";
+    b.onclick = () => { try { const L = JSON.parse(localStorage.getItem("items") || "[]").filter(x => x.id !== it.id); localStorage.setItem("items", JSON.stringify(L)); localStorage.setItem("mic-cambio", String(Date.now())); l.textContent = "Lo deshice."; b.remove(); } catch (e) {} };
+    box.append(l, b);
+    return "Listo: objetivo creado en el ámbito de " + QUIEN[a] + ", con fecha límite " + f + ".";
+  }
+  const w = document.querySelector("elevenlabs-convai");
+  w.addEventListener("elevenlabs-convai:call", ev => { ev.detail.config.clientTools = { crear_objetivo }; });
+}
+</script>
 </body></html>
