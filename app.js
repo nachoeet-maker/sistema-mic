@@ -1,0 +1,262 @@
+/* Capa de la app del Briefing (Android y web Sistema Mic).
+ * - Guarda una copia de tus datos en el teléfono y la recupera si hace falta.
+ * - Exporta e importa la "copia de datos" para pasar datos entre el Briefing de Claude y la app.
+ * - Arma los recordatorios a horario y el resumen de la mañana y de la noche, con la voz del teléfono.
+ * - Hace que las descargas (PDF, listas, calendario) se guarden en Descargas/Briefing.
+ */
+(function () {
+  "use strict";
+  var N = window.NachApp;
+  if (!N) return; // abierto fuera de la app: no hace nada
+
+  var LS = window.localStorage;
+  var CFG_KEY = "app-cfg";
+  var DEF_CFG = { manana: "06:00", noche: "22:30", silDesde: "23:00", silHasta: "06:00", avisos: true };
+
+  function cfg() {
+    try { var c = JSON.parse(LS.getItem(CFG_KEY) || "{}"); var o = {};
+      for (var k in DEF_CFG) o[k] = (c[k] !== undefined ? c[k] : DEF_CFG[k]); return o;
+    } catch (e) { return JSON.parse(JSON.stringify(DEF_CFG)); }
+  }
+
+  function snapshot() {
+    var d = {};
+    for (var i = 0; i < LS.length; i++) { var k = LS.key(i); d[k] = LS.getItem(k); }
+    return d;
+  }
+
+  /* ---------- 1. Recuperar datos si el almacenamiento quedó vacío ---------- */
+  try {
+    if (!LS.getItem("items")) {
+      var raw = N.readBackup();
+      if (raw) {
+        var b = JSON.parse(raw), d = b && b.datos ? b.datos : b;
+        Object.keys(d || {}).forEach(function (k) { if (typeof d[k] === "string") LS.setItem(k, d[k]); });
+      }
+    }
+  } catch (e) {}
+
+  /* ---------- 2. Copia automática cuando cambia algo ---------- */
+  var origSet = Storage.prototype.setItem, origRem = Storage.prototype.removeItem, tmr = null;
+  function changed() { clearTimeout(tmr); tmr = setTimeout(guardar, 4000); }
+  Storage.prototype.setItem = function (k, v) { var r = origSet.call(this, k, v); if (this === LS && k !== "__nach_tick") changed(); return r; };
+  Storage.prototype.removeItem = function (k) { var r = origRem.call(this, k); if (this === LS) changed(); return r; };
+
+  function guardar() {
+    try { N.backup(JSON.stringify({ app: "briefing-nach", v: 1, fecha: new Date().toISOString(), datos: snapshot() })); } catch (e) {}
+    try { programar(); } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) guardar(); });
+
+  /* ---------- 3. Voz: la página puede usar speechSynthesis y suena la voz del teléfono ---------- */
+  if (!N.web) try {
+    window.SpeechSynthesisUtterance = function (t) { this.text = t || ""; this.pitch = 1; this.rate = 1; this.lang = "es-AR"; this.voice = null; };
+    window.speechSynthesis = {
+      getVoices: function () { return [{ name: "Voz del teléfono", lang: "es-AR", localService: true, default: true }]; },
+      speak: function (u) { N.speak(String(u.text || ""), +u.pitch || 1, +u.rate || 1, true); },
+      cancel: function () { N.stopSpeaking(); }, pause: function () {}, resume: function () {},
+      speaking: false, pending: false, onvoiceschanged: null,
+      addEventListener: function () {}, removeEventListener: function () {}
+    };
+  } catch (e) {}
+  function decir(t, pitch, queue) { try { N.speak(t, pitch || 1, 1, !!queue); } catch (e) {} }
+
+  /* ---------- 4. Descargas: guardar en Descargas/Briefing ---------- */
+  function guardarBlob(href, name) {
+    fetch(href).then(function (r) { return r.blob(); }).then(function (bl) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var s = String(fr.result), b64 = s.slice(s.indexOf(",") + 1);
+        var ok = N.saveFile(name || "archivo", b64, bl.type || "");
+        toast(ok ? "Guardado en Descargas › Briefing: " + name : "No pude guardar " + name);
+      };
+      fr.readAsDataURL(bl);
+    }).catch(function () { toast("No pude guardar el archivo"); });
+  }
+  function esDescarga(a) { return a && a.tagName === "A" && a.hasAttribute("download") && /^(blob:|data:)/.test(a.href || ""); }
+  var origClick = HTMLAnchorElement.prototype.click;
+  if (!N.web) HTMLAnchorElement.prototype.click = function () { if (esDescarga(this)) { guardarBlob(this.href, this.getAttribute("download")); return; } return origClick.call(this); };
+  var origDispatch = HTMLAnchorElement.prototype.dispatchEvent;
+  if (!N.web) HTMLAnchorElement.prototype.dispatchEvent = function (ev) { if (ev && ev.type === "click" && esDescarga(this)) { guardarBlob(this.href, this.getAttribute("download")); return true; } return origDispatch.call(this, ev); };
+
+  /* ---------- 5. Recordatorios y resúmenes ---------- */
+  var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function hm(s) { var m = /^(\d{1,2}):(\d{2})/.exec(String(s || "")); return m ? [+m[1], +m[2]] : null; }
+  function enHora(d, h) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h[0], h[1], 0, 0); return x; }
+  function items() { try { var a = JSON.parse(LS.getItem("items") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function persona(a) { try { var p = (window.PERSONAS || {})[a]; return p && p[0] ? p[0] : "Mic"; } catch (e) { return "Mic"; } }
+  function tono(nombre) { if (nombre === "Mic") return 1.1; var h = 0; for (var i = 0; i < nombre.length; i++) h = (h * 31 + nombre.charCodeAt(i)) % 997; return 0.85 + (h % 40) / 100; }
+  function horaTxt(h) { return h[1] ? h[0] + " y " + (h[1] < 10 ? "0" + h[1] : h[1]) : h[0] + (h[0] === 1 ? " en punto" : ""); }
+
+  /** Lo que toca un día: tareas con esa fecha y hábitos o mínimos de ese día de la semana. */
+  function delDia(d) {
+    var f = ymd(d), wd = d.getDay(), out = [];
+    items().forEach(function (x) {
+      if (!x || x.done || x.est === "a" || x.archived) return;
+      var h = hm(x.h0);
+      if (x.ty === "t" && x.f1 === f) out.push({ x: x, h: h });
+      else if ((x.ty === "h" || x.ty === "n") && h && Array.isArray(x.days) && (x.days.length === 0 || x.days.indexOf(wd) >= 0)) out.push({ x: x, h: h });
+    });
+    var vis = {}; out = out.filter(function (o) { var k = (o.x.n || "") + "|" + (o.h ? o.h.join(":") : ""); if (vis[k]) return false; vis[k] = 1; return true; });
+    out.sort(function (a, b) { var A = a.h ? a.h[0] * 60 + a.h[1] : 9999, B = b.h ? b.h[0] * 60 + b.h[1] : 9999; return A - B; });
+    return out;
+  }
+  function atrasadas(d) {
+    var f = ymd(d);
+    return items().filter(function (x) { return x && x.ty === "t" && !x.done && x.f1 && x.f1 < f; });
+  }
+  function hechasHoy(d) {
+    var f = ymd(d);
+    return items().filter(function (x) { return x && x.done && String(x.doneAt || "").slice(0, 10) === f; }).length;
+  }
+
+  function resumenManana(d) {
+    var l = delDia(d), at = atrasadas(d);
+    var t = "Buen día, Nach. Hoy es " + DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()] + ". ";
+    if (!l.length) t += "No tenés pendientes con fecha para hoy. ";
+    else {
+      t += "Para hoy tenés " + l.length + (l.length === 1 ? " pendiente. " : " pendientes. ");
+      l.slice(0, 6).forEach(function (o) { t += (o.h ? "A las " + horaTxt(o.h) + ", " : "") + o.x.n + ". "; });
+      if (l.length > 6) t += "Y " + (l.length - 6) + " más en el tablero. ";
+    }
+    if (at.length) t += "Hay " + at.length + (at.length === 1 ? " cosa atrasada: " : " cosas atrasadas. La primera: ") + at[0].n + ". ";
+    return t + "Vamos de a un paso, corazón.";
+  }
+  function resumenNoche(d) {
+    var man = new Date(d.getTime() + 86400000), l = delDia(man), n = hechasHoy(d);
+    var t = "Buenas noches, Nach. ";
+    t += n ? "Hoy completaste " + n + (n === 1 ? " cosa. " : " cosas. ") : "";
+    t += l.length ? "Mañana arrancás con: " + l[0].x.n + (l[0].h ? ", a las " + horaTxt(l[0].h) : "") + ". " : "Mañana no tenés pendientes con fecha. ";
+    return t + "Si querés anotar algo en el diario, es el momento. Descansá, mi vida.";
+  }
+  window.__nachResumen = function () { var h = new Date().getHours(); decir(h >= 18 ? resumenNoche(new Date()) : resumenManana(new Date()), 1.1, false); };
+
+  function enSilencio(dt, c) {
+    var a = hm(c.silDesde), b = hm(c.silHasta); if (!a || !b) return false;
+    var m = dt.getHours() * 60 + dt.getMinutes(), A = a[0] * 60 + a[1], B = b[0] * 60 + b[1];
+    return A <= B ? (m >= A && m < B) : (m >= A || m < B);
+  }
+
+  function programar() {
+    var c = cfg(), now = new Date(), list = [];
+    for (var k = 0; k < 3; k++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+      var hM = hm(c.manana), hN = hm(c.noche);
+      if (hM) list.push({ id: "man-" + ymd(d), at: enHora(d, hM).getTime(), title: "Buen día, Nach", text: resumenManana(d), pitch: 1.1, rate: 1 });
+      if (hN) list.push({ id: "noc-" + ymd(d), at: enHora(d, hN).getTime(), title: "Cierre del día", text: resumenNoche(d), pitch: 1.1, rate: 1 });
+      if (c.avisos) delDia(d).forEach(function (o) {
+        if (!o.h) return; var at = enHora(d, o.h);
+        if (enSilencio(at, c)) return;
+        var p = persona(o.x.a);
+        list.push({ id: o.x.id + "-" + ymd(d), at: at.getTime(), title: p + " te recuerda", text: p + " te recuerda: " + o.x.n + ".", pitch: tono(p), rate: 1 });
+      });
+    }
+    var visto = {};
+    list = list.filter(function (r) { var k = r.at + "|" + r.text; if (visto[k]) return false; visto[k] = 1; return r.at > now.getTime() + 30000; }).sort(function (a, b) { return a.at - b.at; }).slice(0, 60);
+    N.setReminders(JSON.stringify(list));
+  }
+
+  /* ---------- 6. Copia de datos: exportar e importar ---------- */
+  function exportar() {
+    var j = JSON.stringify({ app: "briefing-nach", v: 1, fecha: new Date().toISOString(), datos: snapshot() });
+    var name = "briefing-copia-" + ymd(new Date()) + ".json";
+    var b64 = btoa(unescape(encodeURIComponent(j)));
+    var ok = N.saveFile(name, b64, "application/json");
+    toast(ok ? "Copia guardada en Descargas › Briefing" : "No pude guardar la copia");
+  }
+  window.__nachImport = function (text) {
+    if (!text) { toast("No pude leer el archivo"); return; }
+    var d;
+    try { var o = JSON.parse(text); d = o && o.datos ? o.datos : o; } catch (e) { toast("Ese archivo no es una copia del Briefing"); return; }
+    if (!d || typeof d !== "object" || !("items" in d)) { toast("Ese archivo no es una copia del Briefing"); return; }
+    if (!confirm("¿Reemplazar los datos de la app por los de esta copia? Antes guardo una copia de lo que hay ahora.")) return;
+    guardar();
+    var keep = LS.getItem(CFG_KEY);
+    LS.clear();
+    Object.keys(d).forEach(function (k) { if (typeof d[k] === "string") origSet.call(LS, k, d[k]); });
+    if (keep && !d[CFG_KEY]) origSet.call(LS, CFG_KEY, keep);
+    origSet.call(LS, "__ts", String(Date.now()));
+    guardar();
+    toast("Datos importados. Recargando…");
+    setTimeout(function () { location.reload(); }, 800);
+  };
+
+  /* ---------- 7. Botones de la app ---------- */
+  function toast(t) {
+    var e = document.getElementById("nachToast");
+    if (!e) { e = document.createElement("div"); e.id = "nachToast"; document.body.appendChild(e); }
+    e.textContent = t; e.className = "on"; clearTimeout(e._t); e._t = setTimeout(function () { e.className = ""; }, 3500);
+  }
+  window.__nachToast = toast;
+
+  function panel() {
+    var c = cfg(), p = document.getElementById("nachPanel");
+    if (p) { p.remove(); return; }
+    p = document.createElement("div"); p.id = "nachPanel";
+    p.innerHTML =
+      '<h3>App del Briefing</h3>' +
+      '<button data-a="leer">🔊 Leer el resumen ahora</button>' +
+      '<button data-a="callar">⏹ Callar</button>' +
+      '<button data-a="exp">💾 Guardar copia de datos</button>' +
+      '<button data-a="imp">📂 Cargar copia de datos</button>' +
+      '<label>Resumen de la mañana <input type="time" data-k="manana" value="' + c.manana + '"></label>' +
+      '<label>Cierre de la noche <input type="time" data-k="noche" value="' + c.noche + '"></label>' +
+      '<label>Silencio desde <input type="time" data-k="silDesde" value="' + c.silDesde + '"></label>' +
+      '<label>Silencio hasta <input type="time" data-k="silHasta" value="' + c.silHasta + '"></label>' +
+      '<label class="chk"><input type="checkbox" data-k="avisos"' + (c.avisos ? " checked" : "") + '> Avisos de cada pendiente con horario</label>' +
+      '<button data-a="probar">🔔 Probar un aviso en 10 segundos</button>' +
+      (N.web ? '<button data-a="bundle">📦 Instalar versión nueva del Briefing</button>' + '<button data-a="salir">🚪 Cerrar sesión</button>'
+              : '<button data-a="act">⬆️ Buscar una versión nueva</button>') +
+      '<p class="ver">Versión ' + N.version() + ' · funciona sin internet</p>' +
+      '<button data-a="cerrar" class="x">Cerrar</button>';
+    document.body.appendChild(p);
+    p.addEventListener("change", function (e) {
+      var k = e.target.getAttribute("data-k"); if (!k) return;
+      var o = cfg(); o[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+      LS.setItem(CFG_KEY, JSON.stringify(o)); programar(); toast("Listo, guardado");
+    });
+    p.addEventListener("click", function (e) {
+      var a = e.target.getAttribute("data-a"); if (!a) return;
+      if (a === "leer") window.__nachResumen();
+      else if (a === "callar") N.stopSpeaking();
+      else if (a === "exp") exportar();
+      else if (a === "imp") N.pickImport();
+      else if (a === "probar") { programar(); var l = []; l.push({ id: "prueba", at: Date.now() + 10000, title: "Prueba", text: "Hola, Nach. Así te voy a avisar cada pendiente.", pitch: 1.1, rate: 1 });
+        try { N.setReminders(JSON.stringify(l)); setTimeout(programar, 15000); } catch (x) {} toast(N.web ? "Esperá 10 segundos" : "Bloqueá la pantalla y esperá 10 segundos"); }
+      else if (a === "bundle") N.uploadBundle();
+      else if (a === "salir") N.logout();
+      else if (a === "act") N.openExternal("https://github.com/nachoeet-maker/Briefing-app/releases/latest");
+      else if (a === "cerrar") p.remove();
+    });
+  }
+
+  function montar() {
+    var st = document.createElement("style");
+    st.textContent =
+      "#nachFab{position:fixed;right:14px;bottom:14px;z-index:99999;display:flex;gap:10px}" +
+      "#nachFab button{width:54px;height:54px;border-radius:50%;border:0;background:#F5A623;color:#fff;font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.25)}" +
+      "#nachPanel{position:fixed;left:10px;right:10px;bottom:80px;z-index:99999;background:#fff!important;border-radius:16px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.3);max-height:75vh;overflow:auto;font-size:17px;color:#1a1a1a!important;color-scheme:light}" +
+      "#nachPanel *{color:#1a1a1a!important;opacity:1!important;text-shadow:none!important}" +
+      "#nachPanel h3{margin:0 0 10px;font-weight:800}#nachPanel button{display:block;width:100%;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #d9c9a8!important;background:#FFF1D6!important;font-size:17px;font-weight:600;text-align:left}" +
+      "#nachPanel label{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-weight:600}#nachPanel label.chk{justify-content:flex-start;gap:8px}" +
+      "#nachPanel input[type=time]{font-size:17px;padding:4px 6px;background:#fff!important;border:1px solid #999!important;border-radius:6px}#nachPanel input[type=checkbox]{width:22px;height:22px;accent-color:#F5A623}" +
+      "#nachPanel .ver{color:#444!important;font-size:14px}#nachPanel .x{text-align:center}" +
+      "#nachToast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:20px;z-index:100000;opacity:0;transition:opacity .3s;font-size:15px;max-width:85vw;text-align:center}" +
+      "#nachToast.on{opacity:1}";
+    document.head.appendChild(st);
+    var f = document.createElement("div"); f.id = "nachFab";
+    f.innerHTML = '<button id="nachLeer" aria-label="Leer el resumen">🔊</button><button id="nachMenu" aria-label="Opciones de la app">⚙️</button>';
+    document.body.appendChild(f);
+    document.getElementById("nachLeer").onclick = function () { window.__nachResumen(); };
+    document.getElementById("nachMenu").onclick = panel;
+  }
+
+  window.__nachResume = function () { try { programar(); } catch (e) {} };
+  window.addEventListener("load", function () {
+    try { montar(); } catch (e) {}
+    setTimeout(guardar, 5000);           // primera copia y recordatorios, cuando el Briefing ya cargó
+    setInterval(programar, 30 * 60000);  // cada media hora vuelve a armar los avisos
+  });
+})();
