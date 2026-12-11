@@ -61,7 +61,7 @@
       estado("Trayendo tu Briefing…");
       try { await window.__micTraer(); } catch (e) {}
       try { return abrir(await bajarBriefing()); }
-      catch (e) { if (!guardado) { var q = (sesion.user && sesion.user.email) || "?"; var ls = ""; try { var l = await sb.storage.from(C.bucket).list(); ls = l.error ? "lista: " + l.error.message : "veo: " + ((l.data || []).map(function (f) { return f.name; }).join(", ") || "nada"); } catch (x) {} estado("No encontré tu Briefing en Supabase todavía. Revisá que esté subido en sistema-mic/briefing.html. (Detalle: " + ((e && (e.message || e.statusCode || e.name)) || e) + " · entraste como " + q + " · " + ls + " · v2.8)"); return; } }
+      catch (e) { if (!guardado) { var q = (sesion.user && sesion.user.email) || "?"; var ls = ""; try { var l = await sb.storage.from(C.bucket).list(); ls = l.error ? "lista: " + l.error.message : "veo: " + ((l.data || []).map(function (f) { return f.name; }).join(", ") || "nada"); } catch (x) {} estado("No encontré tu Briefing en Supabase todavía. Revisá que esté subido en sistema-mic/briefing.html. (Detalle: " + ((e && (e.message || e.statusCode || e.name)) || e) + " · entraste como " + q + " · " + ls + " · v2.9)"); return; } }
     }
     if (guardado) return abrir(guardado);
     mostrarIngreso();
