@@ -20,8 +20,10 @@ form button{font:inherit;padding:10px 16px;border-radius:12px;border:0;backgroun
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <script src="mic-herramientas.js"></script>
-<script type="module">
-import { Conversation } from "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.41.0/+esm";
+<script src="elevenlabs-client.js"></script>
+<script>
+{
+const Conversation = window.ElevenLabsClient && window.ElevenLabsClient.Conversation;
 const AGENTE = "agent_7001m9jrntjqfesrg4bx99qmgkmc", TOPE = 15;
 const C = window.MIC_CFG, sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true } });
 const log = document.getElementById("log"), inp = document.getElementById("t"), cont = document.getElementById("cont");
@@ -62,5 +64,8 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   try { if (!conv) await abrir(); conv.sendUserMessage(txt); reiniciarInactivo(); }
   catch (err) { burbuja("No me pude conectar: " + (err && err.message || err), "sis"); conv = null; }
 });
+if (!Conversation) burbuja("No se cargó la parte de ElevenLabs. Recargá la página.", "sis");
+sb.auth.getSession().then(({ data }) => burbuja(data && data.session ? "Listo, tu sesión de Sistema Mic está abierta." : "No encuentro tu sesión: abrí Sistema Mic en este mismo navegador y volvé.", "sis"));
+}
 </script>
 </body></html>
