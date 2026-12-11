@@ -382,3 +382,120 @@
     document.body.appendChild(cap);
   }, true);
 })();
+
+/* ---------- 11. «Llamar a Mic»: llamada de voz con Mic adentro de Sistema Mic ----------
+ * Antes abría la app de Claude. Ahora usa el mismo panel del Briefing y el agente de Mic en ElevenLabs.
+ * El micrófono solo escucha mientras Nach mantiene apretado el botón: al soltarlo, Mic contesta.
+ * Topes para cuidar créditos: 3 minutos por llamada y 5 por día; corta sola si pasan 40 segundos sin hablar.
+ * Sin estilo propio: usa las clases del panel de Mic (.mbt, .mlock, .mmsg). */
+(function () {
+  "use strict";
+  var AGENTE = "agent_7001m9jrntjqfesrg4bx99qmgkmc";
+  var POR_LLAMADA = 180, POR_DIA = 300, QUIETO = 40; // segundos
+  var LS = window.localStorage;
+  var conv = null, reloj = null, inicio = 0, ultimo = 0, antes, hablando = false, panelLl = null;
+  var cambio = function () { return String(LS.getItem("mic-cambio")); };
+  var hubo = function () { return antes !== undefined && cambio() !== antes; };
+  var hoy = function () { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  var kd = function () { return "mic-llamada-" + hoy(); };
+  var usados = function () { return +(LS.getItem(kd()) || 0); };
+  var mmss = function (s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  var cargados = {};
+  function cargar(src) {
+    if (cargados[src]) return cargados[src];
+    return (cargados[src] = new Promise(function (ok, mal) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { delete cargados[src]; mal(new Error("No se pudo cargar " + src)); }; document.head.appendChild(s); }));
+  }
+  function $(id) { return document.getElementById(id); }
+  function estado(t) { var e = $("micLlEst"); if (e) e.textContent = t; }
+  function pintar() {
+    var c = $("micLlCaja"); if (!c) return;
+    var resto = POR_DIA - usados();
+    if (conv) {
+      c.innerHTML = '<button type="button" class="mbt" data-llam="hab" style="font-size:17px;padding:14px 20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">🎙️ Mantené apretado para hablar</button><button type="button" class="mbt sec" data-llam="fin">Cortar</button>';
+    } else {
+      c.innerHTML = resto > 0
+        ? '<button type="button" class="mbt" data-llam="ini" style="font-size:17px;padding:12px 18px">📞 Llamar a Mic</button>'
+        : '<p>Por hoy ya usamos los ' + (POR_DIA / 60) + ' minutos de llamada, mi vida. Mañana seguimos, o escribime en «Hablar con Mic».</p>';
+      estado("Minutos de hoy: " + mmss(usados()) + " de " + mmss(POR_DIA) + ".");
+    }
+  }
+  function mic(abierto) {
+    if (!conv) return;
+    hablando = abierto;
+    try { conv.setMicMuted(!abierto); } catch (e) {}
+    var b = document.querySelector('#micPan [data-llam="hab"]');
+    if (b) b.textContent = abierto ? "🔴 Te escucho… soltá para que conteste" : "🎙️ Mantené apretado para hablar";
+    if (abierto) ultimo = Date.now();
+  }
+  async function cortar(motivo) {
+    clearInterval(reloj); reloj = null;
+    var c = conv; conv = null; hablando = false;
+    if (inicio) { LS.setItem(kd(), String(usados() + Math.round((Date.now() - inicio) / 1000))); inicio = 0; }
+    if (c) { try { await c.endSession(); } catch (e) {} }
+    pintar(); if (motivo) estado(motivo);
+    if (hubo() && !$("micLlCaja")) location.reload();
+  }
+  async function llamar() {
+    if (conv || usados() >= POR_DIA) return;
+    estado("Conectando con Mic…");
+    try {
+      await cargar("elevenlabs-client.js"); await cargar("mic-herramientas.js");
+      var Conv = window.ElevenLabsClient && window.ElevenLabsClient.Conversation;
+      if (!Conv) throw new Error("No se cargó la parte de ElevenLabs");
+      if (antes === undefined) antes = cambio();
+      conv = await Conv.startSession({
+        agentId: AGENTE, connectionType: "websocket", libsampleratePath: "libsamplerate.worklet.js",
+        clientTools: window.MIC_TOOLS || {},
+        onConnect: function () { try { conv && conv.setMicMuted(true); } catch (e) {} },
+        onModeChange: function (m) { if (!conv) return; if (m && m.mode === "speaking") { ultimo = Date.now(); estado("Mic está hablando…"); } else if (!hablando) estado("Tu turno: mantené apretado el botón y hablá."); },
+        onDisconnect: function () { if (conv) cortar("La llamada terminó."); },
+        onError: function (e) { estado("Problema en la llamada: " + (e && e.message || e)); },
+      });
+      conv.setMicMuted(true);
+      inicio = Date.now(); ultimo = Date.now();
+      pintar(); estado("Mic te está saludando. Después, mantené apretado el botón y hablá.");
+      reloj = setInterval(function () {
+        if (!conv) return;
+        var dur = (Date.now() - inicio) / 1000;
+        if (dur >= POR_LLAMADA || usados() + dur >= POR_DIA) { cortar("Corté para cuidar los créditos: llegamos al tope de minutos."); return; }
+        if (!hablando && (Date.now() - ultimo) / 1000 >= QUIETO) { cortar("Corté porque no hablaste por un rato."); return; }
+        var e = $("micLlEst"); if (e && !hablando && e.textContent.indexOf("Tu turno") === 0) e.textContent = "Tu turno: mantené apretado el botón y hablá. Llevamos " + mmss(dur) + ".";
+      }, 1000);
+    } catch (e) {
+      conv = null; pintar();
+      var t = String(e && e.message || e);
+      estado(/Permission|NotAllowed|denied/i.test(t) ? "Necesito permiso para usar el micrófono. Tocá el candado de la barra de arriba y permitilo." : "No me pude conectar: " + t);
+    }
+  }
+  // Cuando el Briefing abre su panel «Llamar a Mic», cambiamos el contenido por la llamada de acá.
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest('button[data-m="call"]'); if (!b) return;
+    setTimeout(function () {
+      var mp = document.querySelector('#micPan .mp[aria-label="Llamar a Mic"]'); if (!mp) return;
+      var cab = mp.querySelector(".mph");
+      while (cab && cab.nextSibling) cab.parentNode.removeChild(cab.nextSibling);
+      var d = document.createElement("div");
+      d.innerHTML = '<p>Charlá conmigo por voz, como una llamada. <b>Mantené apretado</b> el botón mientras hablás y <b>soltalo</b> para que te conteste.</p>' +
+        '<div id="micLlCaja"></div><p class="mlock" id="micLlEst" style="margin-top:12px"></p><div id="hecho" class="mmsg" style="display:none"></div>' +
+        '<p class="mlock">Cada minuto de llamada gasta créditos de ElevenLabs. Corto sola a los 3 minutos o si no hablás por un rato.</p>';
+      mp.appendChild(d); panelLl = mp; pintar();
+      // Si se cierra el panel, se corta la llamada.
+      var obs = new MutationObserver(function () { if (!document.body.contains(panelLl)) { obs.disconnect(); panelLl = null; if (conv) cortar(); else if (hubo()) location.reload(); } });
+      obs.observe(document.getElementById("micPan"), { childList: true, subtree: true });
+    }, 0);
+  });
+  // Botones del panel de llamada (no pasan al Briefing).
+  function boton(ev) { return ev.target.closest && ev.target.closest("#micPan [data-llam]"); }
+  document.addEventListener("click", function (ev) {
+    var b = boton(ev); if (!b) return; ev.stopPropagation(); ev.preventDefault();
+    if (b.dataset.llam === "ini") llamar(); else if (b.dataset.llam === "fin") cortar("Cortaste la llamada.");
+  }, true);
+  document.addEventListener("pointerdown", function (ev) {
+    var b = boton(ev); if (!b || b.dataset.llam !== "hab") return; ev.preventDefault();
+    try { b.setPointerCapture(ev.pointerId); } catch (e) {}
+    mic(true);
+  }, true);
+  ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { if (hablando) mic(false); }, true); });
+  document.addEventListener("contextmenu", function (ev) { if (boton(ev)) ev.preventDefault(); }, true);
+  document.addEventListener("visibilitychange", function () { if (document.hidden && conv) cortar("Corté porque saliste de la app."); });
+})();
