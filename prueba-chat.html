@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hablar con Mic (prueba)</title><meta name="robots" content="noindex">
+<style>
+body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#E9F4F1;color:#1a1a1a;display:flex;flex-direction:column;min-height:100vh}
+header{padding:14px 16px 6px}h1{font-size:24px;margin:0}small{color:#555}
+#log{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap}.yo{align-self:flex-end;background:#cdeee4}.mic{align-self:flex-start;background:#fff}.sis{align-self:center;font-size:14px;color:#555}
+.m button{font:inherit;font-size:14px;margin-top:6px;padding:4px 10px;border-radius:10px;border:1px solid #bbb;background:#f6f6f6}
+form{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #ddd}
+input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid #bbb}
+form button{font:inherit;padding:10px 16px;border-radius:12px;border:0;background:#1a6b5a;color:#fff}
+#hecho{display:none;margin:0 14px;background:#fff;border-radius:12px;padding:8px 12px}
+</style></head>
+<body>
+<header><h1>Hablar con Mic</h1><small id="cont"></small></header>
+<div id="hecho"></div>
+<div id="log"><div class="m sis">Escribile a Mic. Te contesta con su voz.</div></div>
+<form id="f"><input id="t" placeholder="Escribile a Mic…" autocomplete="off"><button>Enviar</button></form>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="mic-herramientas.js"></script>
+<script type="module">
+import { Conversation } from "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.41.0/+esm";
+const AGENTE = "agent_7001m9jrntjqfesrg4bx99qmgkmc", TOPE = 15;
+const C = window.MIC_CFG, sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true } });
+const log = document.getElementById("log"), inp = document.getElementById("t"), cont = document.getElementById("cont");
+const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const kc = () => "mic-chat-" + hoy();
+const usados = () => +(localStorage.getItem(kc()) || 0);
+const pintarCont = () => { cont.textContent = "Mensajes de hoy: " + usados() + " de " + TOPE; };
+pintarCont();
+function burbuja(txt, cls) { const d = document.createElement("div"); d.className = "m " + cls; d.textContent = txt; log.append(d); log.scrollTop = log.scrollHeight; return d; }
+let conv = null, inactivo = null, audio = null;
+async function hablar(txt, burb) {
+  try {
+    const { data, error } = await sb.functions.invoke("voz-mic", { body: { texto: txt, voz: "mic" } });
+    if (error || !data) throw error || new Error("sin audio");
+    const blob = data instanceof Blob ? data : new Blob([data], { type: "audio/mpeg" });
+    if (audio) audio.pause();
+    audio = new Audio(URL.createObjectURL(blob)); await audio.play().catch(() => {});
+    const b = document.createElement("button"); b.textContent = "▶ Escuchar de nuevo"; b.onclick = () => { audio.currentTime = 0; audio.play(); }; burb.append(document.createElement("br"), b);
+  } catch (e) { burbuja("No pude poner la voz: " + (e && e.message || e), "sis"); }
+}
+function reiniciarInactivo() { clearTimeout(inactivo); inactivo = setTimeout(async () => { if (conv) { try { await conv.endSession(); } catch (e) {} conv = null; } }, 60000); }
+async function abrir() {
+  conv = await Conversation.startSession({
+    agentId: AGENTE, textOnly: true, clientTools: window.MIC_TOOLS,
+    onMessage: (m) => { if ((m.role || (m.source === "ai" ? "agent" : "user")) !== "user" && m.message) { const b = burbuja(m.message, "mic"); hablar(m.message, b); } },
+    onDisconnect: () => { conv = null; },
+    onError: (e) => burbuja("Error: " + (e && e.message || e), "sis"),
+  });
+}
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const txt = inp.value.trim(); if (!txt) return;
+  if (usados() >= TOPE) { burbuja("Llegaste al tope de " + TOPE + " mensajes de hoy. Mañana seguimos, mi vida.", "sis"); return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { burbuja("Abrí primero Sistema Mic en este celular para iniciar sesión.", "sis"); return; }
+  inp.value = ""; burbuja(txt, "yo");
+  localStorage.setItem(kc(), String(usados() + 1)); pintarCont();
+  try { if (!conv) await abrir(); conv.sendUserMessage(txt); reiniciarInactivo(); }
+  catch (err) { burbuja("No me pude conectar: " + (err && err.message || err), "sis"); conv = null; }
+});
+</script>
+</body></html>
