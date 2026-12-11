@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prueba de charla con Mic</title><meta name="robots" content="noindex">
 <style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#E9F4F1;color:#1a1a1a;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:20px}h1{font-size:28px;margin:0 0 8px}p{max-width:30em;margin:0 auto 12px}#hecho{background:#fff;border-radius:12px;padding:10px 14px;margin:10px auto;max-width:30em;display:none}#hecho button{font:inherit;margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid #bbb;background:#f6f6f6}</style></head>
-<body><div><h1>Charla de prueba con Mic</h1><p>Tocá <b>Iniciar llamada</b> abajo, aceptá el micrófono y pedile algo, por ejemplo: «un proyecto nuevo en el objetivo de las voces de Vale» o «una tarea para mañana a las 10 en el ámbito de Vale». Cuando termine, tocá <b>Finalizar</b>.</p><div id="hecho"></div></div>
+<body><div><h1>Charla de prueba con Mic</h1><p>Tocá <b>Iniciar llamada</b> abajo, aceptá el micrófono y preguntale, por ejemplo: «¿qué tengo hoy?» o pedile «una tarea para mañana a las 10 en el ámbito de Vale». Cuando termine, tocá <b>Finalizar</b>.</p><div id="hecho"></div></div>
 <elevenlabs-convai agent-id="agent_7001m9jrntjqfesrg4bx99qmgkmc"></elevenlabs-convai>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 <script>
@@ -74,8 +74,27 @@
     guardarItem({ id: "vt-" + Date.now().toString(36), ty: "t", a: a, n: n, par: par, f1: f, est: "r", done: false, cre: hoy(), dur: "", fr: "d", h0: h0, h1: h1, cal: "" }, "Tarea nueva para " + QUIEN[a] + ": " + n + " (" + f + " a las " + h0 + (h1 ? " hasta " + h1 : "") + (dentro ? ", en «" + dentro + "»" : "") + ")");
     return "Listo: tarea «" + n + "» para el " + f + " a las " + h0 + (h1 ? " hasta las " + h1 : "") + (dentro ? ", dentro de «" + dentro + "»" : "") + ".";
   }
+  function leer_tareas(p) {
+    const d = fecha(p && p.fecha) || hoy();
+    let items; try { items = cargar(); } catch (e) { return "No pude leer tus datos."; }
+    const [Y, M, D] = d.split("-").map(Number), wd = new Date(Y, M - 1, D).getDay();
+    const hk = (x) => localStorage.getItem("h-" + Y + "-" + M + "-" + D + "-" + x.a + "-" + x.hk) === "1";
+    const hoyL = [], vistos = {};
+    items.forEach(x => {
+      if (x.done) return;
+      if (x.ty === "t" && x.f1 === d) hoyL.push({ h: x.h0 || "", n: x.n, q: QUIEN[x.a] || "" });
+      if ((x.ty === "h" || x.ty === "n") && x.h0 && x.hk != null && (x.cre || "") <= d && (!x.days || !x.days.length || x.days.indexOf(wd) > -1) && !hk(x) && !vistos[x.n]) { vistos[x.n] = 1; hoyL.push({ h: x.h0, n: x.n, q: QUIEN[x.a] || "" }); }
+    });
+    hoyL.sort((a, b) => (a.h || "99") < (b.h || "99") ? -1 : 1);
+    const venc = items.filter(x => x.ty === "t" && !x.done && x.f1 && x.f1 < hoy()).sort((a, b) => a.f1 < b.f1 ? 1 : -1);
+    const con = hoyL.filter(x => x.h);
+    let r = "Día " + d + ". Resumen: " + hoyL.length + " tareas" + (con.length ? ", la primera a las " + con[0].h : "") + ". Vencidas sin hacer: " + venc.length + ".";
+    if (hoyL.length) r += " Detalle de hoy: " + hoyL.map(x => (x.h ? x.h + " " : "sin hora ") + x.n + (x.q ? " (" + x.q + ")" : "")).join("; ") + ".";
+    if (venc.length) r += " Vencidas (las más recientes primero): " + venc.slice(0, 10).map(x => x.n + " (del " + x.f1 + ", " + (QUIEN[x.a] || "") + ")").join("; ") + (venc.length > 10 ? "; y " + (venc.length - 10) + " más" : "") + ".";
+    return r;
+  }
   const w = document.querySelector("elevenlabs-convai");
-  w.addEventListener("elevenlabs-convai:call", ev => { ev.detail.config.clientTools = { crear_objetivo, crear_proyecto, crear_tarea }; });
+  w.addEventListener("elevenlabs-convai:call", ev => { ev.detail.config.clientTools = { crear_objetivo, crear_proyecto, crear_tarea, leer_tareas }; });
 }
 </script>
 </body></html>
