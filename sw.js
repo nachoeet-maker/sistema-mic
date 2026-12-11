@@ -1,5 +1,5 @@
 /* Sistema Mic · guarda la app para que abra sin internet. Subí VERSION en cada cambio. */
-var VERSION = "mic-2.6";
+var VERSION = "mic-2.7";
 var ARCHIVOS = ["./", "index.html", "config.js", "supabase.js", "loader.js", "web.js", "app.js", "jspdf.umd.min.js",
   "fonts/bricolage.css", "fonts/bricolage-grotesque-latin-400-normal.woff2", "fonts/bricolage-grotesque-latin-600-normal.woff2",
   "fonts/bricolage-grotesque-latin-800-normal.woff2", "manifest.webmanifest", "icons/logo.svg", "icons/mic.jpg", "icons/icon-192.png", "icons/icon-512.png"];
@@ -16,7 +16,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(function (r) {
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).then(function (r) {
     if (r.ok) { var copia = r.clone(); caches.open(VERSION).then(function (c) { c.put(e.request, copia); }); }
     return r;
   }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
