@@ -499,3 +499,75 @@
   document.addEventListener("contextmenu", function (ev) { if (boton(ev)) ev.preventDefault(); }, true);
   document.addEventListener("visibilitychange", function () { if (document.hidden && conv) cortar("Corté porque saliste de la app."); });
 })();
+
+/* ---------- 12. Plata del mes (ámbito de Ari): título nuevo y tres subventanas que se despliegan ----------
+ * Pedido de Nach (13/12): la ventana se llama «Plata del Mes (Ingresos - Egresos - Balance)» y lo que hacía
+ * la ventana muy larga va adentro de tres subventanas: Separación de Ingresos, A Pagar y Movimientos del mes.
+ * No borra ni cambia nada del Briefing: solo mueve lo que ya está. Sin estilo propio: usa details.sub del Briefing. */
+(function () {
+  "use strict";
+  var TITULO = "Plata del Mes (Ingresos - Egresos - Balance)";
+  var CLAVE = "mic-pl-abiertas";
+  var abiertas = {};
+  try { abiertas = JSON.parse(sessionStorage.getItem(CLAVE) || "{}"); } catch (e) {}
+  function caja(id, titulo) {
+    var d = document.createElement("details");
+    d.className = "sub"; d.setAttribute("data-mic", id);
+    if (abiertas[id]) d.open = true;
+    d.innerHTML = '<summary>' + titulo + '</summary><div class="bd"></div>';
+    d.addEventListener("toggle", function () { abiertas[id] = d.open; try { sessionStorage.setItem(CLAVE, JSON.stringify(abiertas)); } catch (e) {} });
+    return d;
+  }
+  var ocupado = false;
+  function armar() {
+    var card = document.getElementById("c-plata"), lista = document.getElementById("plList"), sum = document.getElementById("plSum");
+    if (!card || !lista || ocupado) return;
+    ocupado = true;
+    try {
+      var h = card.querySelector("h2");
+      if (h && h.textContent !== TITULO) h.textContent = TITULO;
+      // 1. Separación de Ingresos: el porcentaje y lo que toca separar este mes.
+      var sep = card.querySelector('details[data-mic="sep"]');
+      if (!sep) {
+        sep = caja("sep", "Separación de Ingresos");
+        var pct = document.getElementById("plPct"), pp = pct && pct.closest("p");
+        lista.parentNode.insertBefore(sep, lista);
+        if (pp) sep.querySelector(".bd").appendChild(pp);
+      }
+      if (sum) {
+        var regla = [].filter.call(sum.querySelectorAll(":scope > p"), function (p) { return /separar este mes|regla de separaci/i.test(p.textContent); })[0];
+        if (regla) {
+          var bd = sep.querySelector(".bd"), vieja = bd.querySelector('[data-mic="regla"]');
+          if (vieja) vieja.remove();
+          regla.setAttribute("data-mic", "regla");
+          bd.appendChild(regla);
+        }
+      }
+      // 2 y 3. A Pagar y Movimientos del mes: se arman de nuevo cada vez que el Briefing redibuja la lista.
+      if (!lista.querySelector(':scope > details[data-mic]')) {
+        var hijos = [].slice.call(lista.children), pagar = caja("pagar", "A Pagar"), movs = caja("movs", "Movimientos del mes"), dest = null;
+        hijos.forEach(function (n) {
+          var t = n.tagName === "P" ? n.textContent.trim() : "";
+          if (/^A pagar$/i.test(t)) { dest = pagar; n.remove(); return; }
+          if (/^Movimientos del mes$/i.test(t)) { dest = movs; n.remove(); return; }
+          (dest || movs).querySelector(".bd").appendChild(n);
+        });
+        if (!pagar.querySelector(".bd").children.length) pagar.querySelector(".bd").innerHTML = '<p class="muted">Nada para pagar.</p>';
+        lista.appendChild(pagar); lista.appendChild(movs);
+      }
+    } catch (e) {}
+    ocupado = false;
+  }
+  function vigilar() {
+    var lista = document.getElementById("plList"), sum = document.getElementById("plSum");
+    if (!lista) return false;
+    var ob = new MutationObserver(function () { if (!ocupado) armar(); });
+    ob.observe(lista, { childList: true });
+    if (sum) ob.observe(sum, { childList: true });
+    armar();
+    return true;
+  }
+  if (!vigilar()) {
+    var n = 0, t = setInterval(function () { if (vigilar() || ++n > 60) clearInterval(t); }, 500);
+  }
+})();
