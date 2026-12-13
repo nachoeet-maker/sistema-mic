@@ -571,3 +571,104 @@
     var n = 0, t = setInterval(function () { if (vigilar() || ++n > 60) clearInterval(t); }, 500);
   }
 })();
+
+/* ---------- 13. Lista de Josi (Proyectos · todos los ámbitos) descargable ----------
+ * Pedido de Nach (13/12): que la lista de proyectos de Josi se pueda descargar.
+ * Copia el formato de la Lista de compras de Ari: «⬇️ Descargar (Excel)» y «🧾 Descargar en texto».
+ * No toca el Briefing: lee lo que ya muestra la lista y los datos guardados. Sin estilo propio (botones qb sec). */
+(function () {
+  "use strict";
+  function hoy() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function fecha(f) { if (!f) return ""; var p = String(f).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(f); }
+  function items() { try { var a = JSON.parse(localStorage.getItem("items") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function ambito(i) {
+    var b = document.querySelector('#at button[data-a="' + i + '"]'), s = b && b.children[1], t = "";
+    if (s) [].forEach.call(s.childNodes, function (n) { if (n.nodeType === 3) t += n.textContent; });
+    return t.replace(/^\s*\d+\.\s*/, "").trim();
+  }
+  function texto(el) {
+    var c = el.cloneNode(true);
+    [].forEach.call(c.querySelectorAll("input,button"), function (n) { n.remove(); });
+    return c.textContent.replace(/\s+/g, " ").trim();
+  }
+  var TIPO = { o: "Objetivo", p: "Proyecto", m: "Meta", t: "Tarea" };
+  function porFecha(p, q) { return (p.f1 || "9") < (q.f1 || "9") ? -1 : (p.f1 || "9") > (q.f1 || "9") ? 1 : 0; }
+  // Arma las filas: proyectos simples (como se ven en la lista) y proyectos con metas y tareas (de los datos).
+  function filas() {
+    var bd = document.querySelector('details[data-ok="0-prj"] > .bd'), A = items(), R = [];
+    function hijos(pid, nivel, padre) {
+      if (nivel > 8) return;
+      A.filter(function (y) { return y.par === pid && y.ty !== "o" && y.ty !== "p"; })
+        .sort(function (p, q) { return (p.ty === q.ty ? 0 : (p.ty === "m" ? -1 : 1)) || porFecha(p, q); })
+        .forEach(function (y) {
+          R.push({ n: nivel, amb: ambito(y.a), tipo: TIPO[y.ty] || "", nom: y.n || "", den: padre, ini: fecha(y.f0), fin: (y.est === "e" && y.f1 ? "~" : "") + fecha(y.f1), hecho: !!y.done });
+          hijos(y.id, nivel + 1, y.n || "");
+        });
+    }
+    if (bd) [].forEach.call(bd.querySelectorAll(":scope > label[class~='h']"), function (l) {
+      var ck = l.querySelector("input[data-pj],input[data-pq]"); if (!ck) return;
+      var s = l.querySelector("span"), nom = s ? texto(s) : texto(l), amb = "", m = /\s\(([^()]*)\)$/.exec(nom);
+      if (m) { amb = m[1]; nom = nom.slice(0, m.index).trim(); }
+      R.push({ n: 0, amb: amb, tipo: "Proyecto", nom: nom, den: "", ini: "", fin: "", hecho: ck.checked });
+      var pj = ck.getAttribute("data-pj");
+      if (pj) hijos("sp:" + pj.replace("-", ":"), 1, nom);
+    });
+    A.filter(function (x) { return x.ty === "p"; }).sort(porFecha).forEach(function (x) {
+      var padre = x.par && A.filter(function (y) { return y.id === x.par; })[0];
+      R.push({ n: 0, amb: ambito(x.a), tipo: "Proyecto", nom: x.n || "", den: padre ? padre.n || "" : "", ini: fecha(x.f0), fin: (x.est === "e" && x.f1 ? "~" : "") + fecha(x.f1), hecho: !!x.done });
+      hijos(x.id, 1, x.n || "");
+    });
+    return R;
+  }
+  function celda(v) { return '"' + String(v === undefined || v === null ? "" : v).replace(/"/g, '""') + '"'; }
+  function csv() {
+    var R = [["Estado", "Tipo", "Nombre", "Dentro de", "Ámbito", "Inicio", "Fecha de fin"]];
+    filas().forEach(function (f) { R.push([f.hecho ? "Hecho" : "Pendiente", f.tipo, f.nom, f.den, f.amb, f.ini, f.fin]); });
+    return "﻿" + R.map(function (r) { return r.map(celda).join(";"); }).join("\r\n");
+  }
+  function txt() {
+    var F = filas(), t = "PROYECTOS · TODOS LOS ÁMBITOS (lista de Josi) · " + fecha(hoy()) + "\n";
+    F.forEach(function (f) {
+      if (!f.n) t += "\n";
+      t += new Array(f.n + 1).join("    ") + (f.hecho ? "[x] " : "[ ] ") + (f.n ? f.tipo + ": " : "") + f.nom
+        + (f.fin ? " · fin " + f.fin : "") + (!f.n && f.amb ? " · " + f.amb : "") + "\n";
+    });
+    if (!F.length) t += "\nNo hay proyectos todavía.\n";
+    else t += "\n" + F.filter(function (f) { return !f.n; }).length + " proyectos\n";
+    return t;
+  }
+  function bajar(nombre, contenido, tipo) {
+    try {
+      var b = new Blob([contenido], { type: tipo }), u = URL.createObjectURL(b), a = document.createElement("a");
+      a.href = u; a.download = nombre; document.body.appendChild(a); a.click();
+      setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 1500);
+    } catch (e) {}
+  }
+  function poner() {
+    var bd = document.querySelector('details[data-ok="0-prj"] > .bd');
+    if (!bd || bd.querySelector('[data-mic="josi-dl"]')) return;
+    var p = document.createElement("p");
+    p.setAttribute("data-mic", "josi-dl"); p.style.margin = "0 0 8px";
+    p.innerHTML = '<button class="qb sec" type="button" data-josidl="csv" title="Se abre en Excel o Google Sheets">⬇️ Descargar (Excel)</button> '
+      + '<button class="qb sec" type="button" data-josidl="txt" title="La lista con sus metas y tareas, para leer o imprimir">🧾 Descargar en texto</button>';
+    bd.insertBefore(p, bd.firstChild);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("[data-josidl]");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var d = hoy();
+    if (b.getAttribute("data-josidl") === "csv") bajar("Proyectos_de_Josi_" + d + ".csv", csv(), "text/csv;charset=utf-8");
+    else bajar("Proyectos_de_Josi_" + d + ".txt", txt(), "text/plain;charset=utf-8");
+  }, true);
+  function vigilar() {
+    var ap = document.getElementById("ap");
+    if (!ap) return false;
+    new MutationObserver(poner).observe(ap, { childList: true });
+    poner();
+    return true;
+  }
+  if (!vigilar()) {
+    var n = 0, t = setInterval(function () { if (vigilar() || ++n > 60) clearInterval(t); }, 500);
+  }
+})();
