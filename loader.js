@@ -32,6 +32,8 @@
   async function bajarBriefing() {
     var r = await sb.storage.from(C.bucket).download(C.app);
     if (r.error) r = await sb.storage.from(C.bucket).download(C.app.replace(/\.html$/, ""));
+    // Windows a veces le agrega «.txt» al bajar el archivo: también sirve con ese nombre.
+    if (r.error) r = await sb.storage.from(C.bucket).download(C.app + ".txt");
     if (r.error) {
       // Buscar el Briefing dentro de una carpeta del depósito
       var raiz = await sb.storage.from(C.bucket).list();
