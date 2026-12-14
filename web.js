@@ -107,9 +107,5 @@
     document.addEventListener("click", function pedir() { document.removeEventListener("click", pedir); Notification.requestPermission(); });
   }
 
-  // Al volver a la app, si en otro dispositivo hay datos más nuevos, se traen.
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden || !navigator.onLine || !window.__micTraer) return;
-    window.__micTraer().then(function (cambio) { if (cambio) location.reload(); });
-  });
+  // Al volver a la app, el puente del Briefing trae lo nuevo (y si hace falta recarga detrás de la pantalla «MIC»).
 })();

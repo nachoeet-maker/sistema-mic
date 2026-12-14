@@ -14,14 +14,33 @@
   function estado(t) { $("estado").textContent = t; }
   function sinSplash() { var d = $("micSplash"); if (d) d.remove(); }
 
-  // Trae los datos de Supabase si son más nuevos que los de este dispositivo.
+  // Trae del puente (tabla mic_datos) los datos que cambiaron en el Briefing de Claude o en otro equipo,
+  // ANTES de abrir el Briefing: así el Briefing arranca ya actualizado y no necesita recargarse.
+  async function traerPuente() {
+    var s = (await sb.auth.getSession()).data.session; if (!s) return null;
+    var meta = {}; try { meta = JSON.parse(LS.getItem("__syMeta") || "{}") || {}; } catch (e) { meta = {}; }
+    var r = await sb.rpc("mic_bajar", { p_usuario: s.user.id, p_desde: +(LS.getItem("__sySpP") || 0) });
+    if (r.error || !r.data) return null;
+    var D = r.data.d || {}, ch = false, set = Storage.prototype.setItem, rem = Storage.prototype.removeItem;
+    Object.keys(D).forEach(function (k) {
+      if (/^(__|sb-|mic-|nach-media)/.test(k)) return;
+      var x = D[k] || {}, t = +x.t || 0; if (t <= (meta[k] || 0)) return;
+      if (x.v == null) { if (LS.getItem(k) !== null) { rem.call(LS, k); ch = true; } }
+      else if (LS.getItem(k) !== x.v) { try { set.call(LS, k, x.v); ch = true; } catch (e) {} }
+      meta[k] = t;
+    });
+    set.call(LS, "__syMeta", JSON.stringify(meta));
+    if (r.data.ahora) set.call(LS, "__sySpP", String(r.data.ahora - 60000));
+    return ch;
+  }
   window.__micTraer = async function () {
+    try { var c = await traerPuente(); if (c !== null) return c; } catch (e) {}
+    // Sin puente: el archivo estado.json solo sirve para un dispositivo nuevo.
     var r = await sb.storage.from(C.bucket).download(C.estado);
     if (r.error) return false;
     var txt = await r.data.text(), o = JSON.parse(txt), d = MIC.limpiar(o.datos || {});
     window.__micRemote = txt;
-    var remoto = +(o.mic_ts || 0), local = +(LS.getItem("mic-cambio") || 0);
-    // Con el puente (tabla mic_datos) los datos se sincronizan dato por dato; este archivo solo sirve para un dispositivo nuevo.
+    var remoto = +(o.mic_ts || 0);
     if (LS.getItem("items")) return false;
     Object.keys(d).forEach(function (k) { if (typeof d[k] === "string") Storage.prototype.setItem.call(LS, k, d[k]); });
     Storage.prototype.setItem.call(LS, "mic-cambio", String(remoto || Date.now()));
