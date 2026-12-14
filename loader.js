@@ -12,6 +12,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   function estado(t) { $("estado").textContent = t; }
+  function sinSplash() { var d = $("micSplash"); if (d) d.remove(); }
 
   // Trae los datos de Supabase si son más nuevos que los de este dispositivo.
   window.__micTraer = async function () {
@@ -62,13 +63,14 @@
       estado("Trayendo tu Briefing…");
       try { await window.__micTraer(); } catch (e) {}
       try { return abrir(await bajarBriefing()); }
-      catch (e) { if (!guardado) { var q = (sesion.user && sesion.user.email) || "?"; var ls = ""; try { var l = await sb.storage.from(C.bucket).list(); ls = l.error ? "lista: " + l.error.message : "veo: " + ((l.data || []).map(function (f) { return f.name; }).join(", ") || "nada"); } catch (x) {} estado("No encontré tu Briefing en Supabase todavía. Revisá que esté subido en sistema-mic/briefing.html. (Detalle: " + ((e && (e.message || e.statusCode || e.name)) || e) + " · entraste como " + q + " · " + ls + " · v2.9)"); return; } }
+      catch (e) { if (!guardado) { sinSplash(); var q = (sesion.user && sesion.user.email) || "?"; var ls = ""; try { var l = await sb.storage.from(C.bucket).list(); ls = l.error ? "lista: " + l.error.message : "veo: " + ((l.data || []).map(function (f) { return f.name; }).join(", ") || "nada"); } catch (x) {} estado("No encontré tu Briefing en Supabase todavía. Revisá que esté subido en sistema-mic/briefing.html. (Detalle: " + ((e && (e.message || e.statusCode || e.name)) || e) + " · entraste como " + q + " · " + ls + " · v2.9)"); return; } }
     }
     if (guardado) return abrir(guardado);
     mostrarIngreso();
   }
 
   function mostrarIngreso() {
+    sinSplash();
     $("ingreso").hidden = false;
     estado(navigator.onLine ? "" : "Sin internet. La primera vez necesitás conexión para entrar.");
   }

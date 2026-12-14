@@ -23,11 +23,16 @@
   button{font:inherit;font-size:18px;font-weight:600;padding:14px;border-radius:14px;border:0;background:#1F3A5F;color:#fff;cursor:pointer}
   button:disabled{opacity:.6}
   #estado{margin-top:16px;min-height:24px;color:#2E4560;font-size:16px;max-width:340px}
+  #micSplash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#EEF2F1}
+  #micSplash .micS-t{font:800 64px 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.14em;color:#0F7B6C}
+  @media (prefers-color-scheme:dark){#micSplash{background:#101A1E}#micSplash .micS-t{color:#4CC3AE}}
 </style>
-<script src="config.js?v=3.1"></script>
+<script src="config.js?v=3.2"></script>
 <script src="supabase.js"></script>
 </head>
 <body>
+<!-- Pantalla de inicio: para usar un logo, cambiá lo de adentro (y SPLASH_HTML en el Briefing). -->
+<div id="micSplash" aria-hidden="true"><div class="micS-t">MIC</div></div>
 <main>
   <img class="foto" src="icons/mic.jpg" alt="Mic">
   <div class="tit"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" aria-hidden="true"><defs><mask id="lu"><rect width="160" height="120" fill="#fff"/><circle cx="118" cy="38" r="22" fill="#000"/></mask></defs><g stroke="#F2C230" stroke-width="7" stroke-linecap="round"><path d="M56 12v12M56 96v12M10 60h12M90 60h12M24 28l8 8M80 84l8 8M24 92l8-8M80 36l8-8"/></g><circle cx="56" cy="60" r="26" fill="#F2C230"/><circle cx="104" cy="48" r="26" fill="#A3ADB8" mask="url(#lu)"/></svg><h1>Mic</h1></div>
@@ -38,6 +43,6 @@
   </form>
   <p id="estado"></p>
 </main>
-<script src="loader.js?v=3.1"></script>
+<script src="loader.js?v=3.2"></script>
 </body>
 </html>
