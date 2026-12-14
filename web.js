@@ -44,7 +44,7 @@
   }
 
   function aviso(r) {
-    window.NachApp.speak(r.text, r.pitch, r.rate, true);
+    // Sin voz del teléfono (regla de Nach): solo la notificación.
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     var op = { body: r.text, icon: "icons/icon-192.png", tag: r.id };
     if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (reg) { reg ? reg.showNotification(r.title, op) : new Notification(r.title, op); });

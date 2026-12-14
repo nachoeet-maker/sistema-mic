@@ -23,7 +23,7 @@
     if (r.error || !r.data) return null;
     var D = r.data.d || {}, ch = false, set = Storage.prototype.setItem, rem = Storage.prototype.removeItem;
     Object.keys(D).forEach(function (k) {
-      if (/^(__|sb-|mic-|nach-media)/.test(k)) return;
+      if (/^(__|sb-|mic-|nach-media)/.test(k) && k !== "mic-buzon-cache") return; // el buzón lo deja la tarea de Claude de las 6:00
       var x = D[k] || {}, t = +x.t || 0; if (t <= (meta[k] || 0)) return;
       if (x.v == null) { if (LS.getItem(k) !== null) { rem.call(LS, k); ch = true; } }
       else if (LS.getItem(k) !== x.v) { try { set.call(LS, k, x.v); ch = true; } catch (e) {} }

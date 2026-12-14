@@ -266,9 +266,8 @@
       "#nachToast.on{opacity:1}";
     document.head.appendChild(st);
     var f = document.createElement("div"); f.id = "nachFab";
-    f.innerHTML = '<button id="nachLeer" aria-label="Leer el resumen">🔊</button><button id="nachMenu" aria-label="Opciones de la app">⚙️</button>';
+    f.innerHTML = '<button id="nachMenu" aria-label="Opciones de la app">⚙️</button>'; // mejora 19: sin el botón del parlantito
     document.body.appendChild(f);
-    document.getElementById("nachLeer").onclick = function () { window.__nachResumen(); };
     document.getElementById("nachMenu").onclick = panel;
   }
 
