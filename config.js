@@ -6,7 +6,8 @@ window.MIC_CFG = {
   bucket: "sistema-mic",   // depósito privado en Supabase
   app: "briefing.html", // tu Briefing (privado)
   estado: "datos/estado.json", // tus datos sincronizados (privado)
-  cache: "mic-bundle"
+  cache: "mic-bundle",
+  gcalClientId: "8795101788-hjlnfopehshef56r78tktircl8rdcka1.apps.googleusercontent.com" // ID público de Google (no es secreto)
 };
 window.MIC = {
   // Lo que se sincroniza nunca lleva la sesión (sb-...) ni las marcas internas (mic-...).
