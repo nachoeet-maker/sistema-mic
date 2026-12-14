@@ -154,6 +154,27 @@
     document.addEventListener("click", function pedir() { document.removeEventListener("click", pedir); Notification.requestPermission().then(function (p) { if (p === "granted") anotarPush(); }); });
   }
   setTimeout(anotarPush, 4000);
+  // Compartir con Mic: lo que llega del menú Compartir del celu entra en Absorción de datos.
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      var L0 = [q.get("mic_t"), q.get("mic_x"), q.get("mic_u")].map(function (v) { return String(v || "").trim(); }).filter(Boolean);
+      if (!L0.length) return;
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      var L1 = L0.filter(function (p, i) { return !L0.some(function (o, j) { return j != i && o.length > p.length && o.indexOf(p) >= 0; }) && L0.indexOf(p) == i; });
+      var tx = L1.join("\n"), n = 0;
+      (function ir() {
+        if (typeof window.__absOpen != "function") { if (++n < 360) setTimeout(ir, 500); return; }
+        window.__absOpen();
+        setTimeout(function () {
+          var a = document.getElementById("absTx"); if (!a) return;
+          a.value = (a.value ? a.value.replace(/\s*$/, "") + "\n" : "") + tx;
+          if (/https?:\/\//.test(tx)) window.__absTipo = "enlace";
+          try { a.focus(); } catch (e) {}
+        }, 400);
+      })();
+    } catch (e) {}
+  })();
 
   // Al volver a la app, el puente del Briefing trae lo nuevo (y si hace falta recarga detrás de la pantalla «MIC»).
 })();
