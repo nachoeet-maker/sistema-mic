@@ -328,9 +328,8 @@
     var ch = (bz.charlas[k] || []).filter(function (x) { return !x.auto; });
     o.grupos.forEach(function (g) { g.items.slice(0, 2).forEach(function (x) { ch.push({ cat: CAT[g.n] || g.n, t: x.t, txt: x.f ? "Lo cuenta " + x.f + "." : "", p: "", auto: 1 }); }); });
     bz.charlas[k] = ch;
-    var ev = (bz.eventos[k] || []).filter(function (x) { return !x.auto; });
-    (o.salidas || []).forEach(function (g) { g.items.slice(0, 4).forEach(function (x) { ev.push({ t: x.t, h: "", l: (g.n.replace("Salidas en ", "")) + (x.f ? " · " + x.f : ""), p: "", auto: 1 }); }); });
-    bz.eventos[k] = ev;
+    // Eventos: solo los de Marinita. Los titulares de "Salidas" eran noticias y se sacan de todos los días.
+    Object.keys(bz.eventos).forEach(function (d) { bz.eventos[d] = (bz.eventos[d] || []).filter(function (x) { return x && !x.auto; }); });
     var nuevo = JSON.stringify(bz);
     if (nuevo !== LS.getItem("mic-buzon-cache")) LS.setItem("mic-buzon-cache", nuevo);
   }
