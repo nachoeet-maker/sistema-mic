@@ -20,7 +20,8 @@
     var txt = await r.data.text(), o = JSON.parse(txt), d = MIC.limpiar(o.datos || {});
     window.__micRemote = txt;
     var remoto = +(o.mic_ts || 0), local = +(LS.getItem("mic-cambio") || 0);
-    if (LS.getItem("items") && remoto <= local) return false;
+    // Con el puente (tabla mic_datos) los datos se sincronizan dato por dato; este archivo solo sirve para un dispositivo nuevo.
+    if (LS.getItem("items")) return false;
     Object.keys(d).forEach(function (k) { if (typeof d[k] === "string") Storage.prototype.setItem.call(LS, k, d[k]); });
     Storage.prototype.setItem.call(LS, "mic-cambio", String(remoto || Date.now()));
     sessionStorage.setItem("mic-huella", MIC.huella(d));
