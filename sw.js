@@ -1,5 +1,5 @@
 /* Sistema Mic · guarda la app para que abra sin internet. Subí VERSION en cada cambio. */
-var VERSION = "mic-3.12";
+var VERSION = "mic-3.13";
 var ARCHIVOS = ["./", "index.html", "config.js", "supabase.js", "loader.js", "web.js", "app.js", "gcal.js", "jspdf.umd.min.js",
   "fonts/bricolage.css", "fonts/bricolage-grotesque-latin-400-normal.woff2", "fonts/bricolage-grotesque-latin-600-normal.woff2",
   "fonts/bricolage-grotesque-latin-800-normal.woff2", "manifest.webmanifest", "icons/logo.svg", "icons/mic.jpg", "icons/icon-192.png", "icons/icon-512.png"];
@@ -20,6 +20,16 @@ self.addEventListener("fetch", function (e) {
     if (r.ok) { var copia = r.clone(); caches.open(VERSION).then(function (c) { c.put(e.request, copia); }); }
     return r;
   }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
+});
+// Avisos con la app cerrada: los manda la función mic-push de Supabase.
+// Si la app está a la vista, no muestro nada: la tarjeta ya aparece adentro.
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { t: "Mic", b: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) {
+    if (d.tag !== "prueba" && cs.some(function (c) { return c.visibilityState === "visible"; })) return;
+    return self.registration.showNotification(d.t || "Mic", { body: d.b || "", tag: d.tag || "mic", icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: "./" } });
+  }));
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();

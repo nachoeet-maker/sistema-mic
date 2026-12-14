@@ -98,14 +98,62 @@
     },
     logout: function () {
       if (!confirm("¿Cerrar sesión? Tus datos quedan guardados en Supabase.")) return;
-      sb.auth.signOut().then(function () { location.reload(); });
+      bajaPush().then(function () { return sb.auth.signOut(); }).then(function () { location.reload(); });
     }
   };
 
+  // Avisos con la app cerrada (Web Push): anota este equipo en Supabase para que la función mic-push le mande los avisos.
+  var PUSH = C.url + "/functions/v1/mic-push";
+  function u8(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var b = atob(s), o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
+  function anotarPush() {
+    if (!sb || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window) || Notification.permission !== "granted") return Promise.resolve();
+    return sb.auth.getSession().then(function (r) {
+      if (!r.data.session) return;
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (sub) return sub;
+          return fetch(PUSH, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"modo":"clave"}' })
+            .then(function (x) { return x.json(); })
+            .then(function (j) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(j.clave) }); });
+        });
+      }).then(function (sub) {
+        if (!sub) return;
+        var j = sub.toJSON();
+        return sb.rpc("mic_push_alta", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent })
+          .then(function (x) { if (!x.error) nSet.call(LS, "mic-push-on", "1"); else console.warn("Sistema Mic: no pude anotar los avisos", x.error); });
+      });
+    }).catch(function (e) { console.warn("Sistema Mic: avisos con la app cerrada", e); });
+  }
+  function bajaPush() {
+    if (!("serviceWorker" in navigator)) return Promise.resolve();
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      return reg && reg.pushManager && reg.pushManager.getSubscription().then(function (sub) {
+        if (!sub) return;
+        return sb.rpc("mic_push_baja", { p_endpoint: sub.endpoint }).then(function () { return sub.unsubscribe(); });
+      });
+    }).then(function () { nRem.call(LS, "mic-push-on"); }).catch(function () {});
+  }
+  window.__micPushPrueba = function () {
+    return anotarPush().then(function () { return sb.auth.getSession(); }).then(function (r) {
+      var s = r.data.session; if (!s) return { error: "sin sesión" };
+      return fetch(PUSH, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token }, body: '{"modo":"prueba"}' }).then(function (x) { return x.json(); });
+    });
+  };
+  // Con los avisos del servidor activos, las notificaciones que el Briefing arma con la app en segundo plano
+  // (tarjetas con clave «…@AAAA-MM-DDTHH:MM») ya llegan por ahí: no las repito.
+  if (window.ServiceWorkerRegistration && ServiceWorkerRegistration.prototype.showNotification) {
+    var sN = ServiceWorkerRegistration.prototype.showNotification;
+    ServiceWorkerRegistration.prototype.showNotification = function (t, o) {
+      if (LS.getItem("mic-push-on") === "1" && navigator.onLine && o && /@\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(String(o.tag || ""))) return Promise.resolve();
+      return sN.call(this, t, o);
+    };
+  }
+
   // Permiso para avisos: se pide con el primer toque, como exige el navegador.
   if ("Notification" in window && Notification.permission === "default") {
-    document.addEventListener("click", function pedir() { document.removeEventListener("click", pedir); Notification.requestPermission(); });
+    document.addEventListener("click", function pedir() { document.removeEventListener("click", pedir); Notification.requestPermission().then(function (p) { if (p === "granted") anotarPush(); }); });
   }
+  setTimeout(anotarPush, 4000);
 
   // Al volver a la app, el puente del Briefing trae lo nuevo (y si hace falta recarga detrás de la pantalla «MIC»).
 })();
