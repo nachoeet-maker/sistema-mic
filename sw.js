@@ -1,6 +1,6 @@
 /* Sistema Mic · guarda la app para que abra sin internet. Subí VERSION en cada cambio. */
-var VERSION = "mic-3.16";
-var ARCHIVOS = ["./", "index.html", "config.js", "supabase.js", "loader.js", "web.js", "app.js", "gcal.js", "gdrive.js", "jspdf.umd.min.js",
+var VERSION = "mic-3.17";
+var ARCHIVOS = ["./", "index.html", "config.js", "supabase.js", "loader.js", "web.js", "contrato.js", "app.js", "gcal.js", "gdrive.js", "jspdf.umd.min.js",
   "fonts/bricolage.css", "fonts/bricolage-grotesque-latin-400-normal.woff2", "fonts/bricolage-grotesque-latin-600-normal.woff2",
   "fonts/bricolage-grotesque-latin-800-normal.woff2", "manifest.webmanifest", "icons/logo.svg", "icons/mic.jpg", "icons/icon-192.png", "icons/icon-512.png"];
 

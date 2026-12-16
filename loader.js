@@ -75,6 +75,9 @@
   }
 
   function abrir(html) {
+    // Botón «Nuestro contrato» (contrato.js se saltea solo si el Briefing ya lo trae).
+    var fin = html.lastIndexOf("</body>"), tag = '<script src="contrato.js"><\/script>';
+    html = fin < 0 ? html + tag : html.slice(0, fin) + tag + html.slice(fin);
     document.open(); document.write(html); document.close();
   }
 
