@@ -1,38 +1,38 @@
 {
-"ts": "2026-12-19T04:59:38.657216+00:00",
+"ts": "2026-12-19T14:57:41.436501+00:00",
 "grupos": [
 {
 "n": "Argentina",
 "items": [
-{
-"t": "El juez Lijo resolvió que Adorni deje de ser investigado por corrupción y envió su caso al fuero Penal Económico",
-"l": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPTDY0YmxDVVdKajZXVS1ZZTZCWGl3YUpGVXBVZGQ5cGFjS3NXU25nVHJaMkpDSGtyc1RqSXdBREVFVXl6NEgzTDZOQ2hxSUdHbGVycUVrRlF5QUFreGgtVUlpcEVYOUVvN1pDenhCaG1CUlJKeVVzRFcyYlR6MHBDQjFxcGRyU0hDN1VuUGFwR003cUxnblY4cUtzdDVjY2NPNFhpdWlKZHJkYWRRUW1aVFB2VjREdElldy0wSF9CRFoweHFLWmpDSGNjZjBQVWZqUnhSckFkc3lDZFFaS2dB?oc=5",
-"f": "La Nación"
-},
-{
-"t": "Avanza la investigación por las amenazas contra los jueces que decidieron quitarle la tobillera a Cristina Kirchner",
-"l": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPT2V6N2ZYZlBZd3FTSTJQWjRYeEM4VnhKaHpWdDBRZTRvX0dhWWVhUjFhcHJ2RGVGRmN4Y1VsRkVaOVVTb0FWbUNQTlkxdml6T0NUUk1heUhSckh3UE9LaEZ3czlfNzhtOHZGbjJOeDFGbnlYMkZodXFZd1ZWdk9IQno2eUR2UU9rNlVmNVZxUG1mZHpwVWJSVVpDc1VLaHM4VkhTMzNOUnFlNDR5cFBKblc4RTlyRzZYNkItSzc1YS1qNUN6a2RGbVZrRmdQRENSMG9HTXNzZTJvTFowZVdjeFF6RDNxTzBBU2hj?oc=5",
-"f": "Página|12"
-},
-{
-"t": "La Casa Rosada en alerta por el intento de atentado contra YPF: el temor del Gobierno por Vaca Muerta",
-"l": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNVW5Sc0Z3MXFhWHBsZkNnWHQ0cnFyWkZtaFVSMUE1VWYwQTkxMVdtUXBSa2dtUElaVl9lMzNlVnJzRmZvS0JtS2hxNkdnV1otMkViRjRmUUFUU09yX0RmTVNibkw4TEItbUpsRFpLbE5OV1dBa2pMcFZyRVV1VmVQV1hVbnFzWjFYY3ZNT0REZDYzdkpYbWZ6d0Y5bVVWVEhHajdXWHVhTElJak12WDRuX3ZfTjNuejlIcUhkaVpjOElUb191TjFEUjJmQ1Z0dWo4N2hrWlBkVkN2NmVMMkHSAeYBQVVfeXFMT3RmM3NyeFZOZHlYdndhVUszX1RLdEdadjAtMldaOGdqT3dvM0RUTmNUeDl2bGJpTll1YWUxWFBsTkM4emNLRzZKMUg0eURfajk5NTJaN0lMX29uS2dNV2xuY2tlQTFSTkVONk95YlowYlBKUVMyTURXcjBVVTRLMU12VFNYaXN5S25BcjQ3b3pVRGhMa3hpelhPQjlQNFZ4a1A3QkYxcm55bzlMeGVSaUlaanVzb0lBcXFwR0wxTkJVQk1BVmM1R0FwX19EaWEwazdtQlZjMWxWbjZLeDVyMFlHWU1rTVE?oc=5",
-"f": "Diario Río Negro"
-},
 {
 "t": "Milei, EN VIVO: habrá Cadena Nacional el martes y se confirmó cuándo será la entrevista con Pedro Rosemblat",
 "l": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNcDdtQkhZaVNSZ2MxWnhzSGluaXNmc2hWeTQxNlktaUZObFBSSThDQmpwbTZmTVl2NWtNQkIwUHVVekx5cFIyQThrUXlzTDFHaXU5V2dKQlRJRUFpUWxoUGFJcmJDaVRaUTVadFFIMDBfN051M3NsZm53bUVRQ1FDZWhEVDRianFnQ2Jpbmd0QnU2WmZudEZCZ1lySm0tMmJJQWtNVnlyU2FnRDNrY2ZrWjE5ZEtTRzdJaWRXVFdCWXZjZUFqZ045NU1CblN3X3ptLVhZ?oc=5",
 "f": "Clarin.com"
 },
 {
-"t": "Con fuegos artificiales y bengalas, River fue recibido por una multitud en Córdoba",
-"l": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQSlJBV1JPNlA4V1RRZmF3d19ZNFFNcDdZb0I4enVaT1J3Q2diNEdlMUx3N1lSOFhFQkRwYVBOS2RFdXo5NjhjbjFpeDZkS3VtaHBJUkdGaXZVZUdzTGRhVlk1dk1rYl83QnpDczRLeG96alBWdEVxbGlJcHRsUUREbW1UeWZmbzJRcTJjcHpWMktfb3Y0aElXWXN1V1ZUdndhWkRnNl9kVTNIRGxqbHM3a1hodDNKU2FFakR4VEJEVGtEaHJyR3c?oc=5",
-"f": "TyC Sports"
+"t": "A 25 años de la crisis de 2001. Marcos Novaro: “La salida del pozo desembocó en una restauración populista”",
+"l": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNakFIYzFLdEFKeFp2ZlBYeWpIMjIyVnB5SjVfcVBOajFOREJmUzFOakU2c1EyM2FQWncyU2JfZktQZl9ES1laTEZ4bDJfT3AyVU5WbjFlNV9ZX1h6bEFCSHVCTkc2RVZOSTNRVW9yR3ZObVNJVnV0N0ZxckFNVW9fZDYxbnl6TXdDX0ZEZ09zdVRndmZRWGF0U25MMGE1dTlyb1lPU29SWXhpV3h0UFJCSzNEOGtkQzdGRzJ1dTZqaTJ3cldpcUo5U0JDV1YzLUZ5ODFxbjhNWQ?oc=5",
+"f": "La Nación"
 },
 {
-"t": "Paro aeronáutico: ATE amenazó con afectar más de 100 vuelos durante las Fiestas y publicó una lista de servicios impactados",
-"l": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOTl9CdnFzWDd5bEJfSHJvTmtIcGF1MmZ1Y2M5bU43NG9TbjJDNHdpTVJTMzlpSEJqWjJNd1ZwQUtoSzBGUjRNYXBuV0ZzRjBrWWhTYW1GV0RtNFRkcjFzYTlraHdSNE1iSlRKNmF1WEVsemtKZk15bGRucl9RMllxT1RDaVJQVi1sLVB6bVB1dEdVbFJQTUd6LTVudHB0N2xQakJ6NGlRZ3RxSWYzQndfa1BHVGpOQV9qNkJrRjd4amp5Uk9mcURFdG4wRTlmLXpKaWN2NXRleHRUWDhwU010WkZ4LWhhOW5LNXBERjdPZXVHVVc0YmptcUtB?oc=5",
+"t": "Con el respaldo de EE.UU. y la reaparición de Cristina Kirchner, Milei empieza a delinear para ir en busca de su reelección",
+"l": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxPZTY3RWtiMHduTWxUVFBTTU9ndG12VXhMUUdGUHJvNHNoejRNbUc4b2lFeGtCc1Nhc0FiTVFPb0Uxck9paEVQOGp0Q1Nic2FSejd1NTRqc1h6VVBZVlpjcnpjUXp3anZRblpaRmpfYjhjdWxpdnN2cDFueHo4VGUtYjlWZFlOYWZBaUlKUDdnSE5teGU3RExIX1p0QS1JYjc5eVlBUVhsZV82YlotMUlYVnZ3ZjdRdXMtdjFOS1Q1b3NjYldrTWtfcUtNUHZOLXpESWx4blZKTDNBRUZuNWJJeU82MWRjdzh3Y2laTU1BTGg?oc=5",
+"f": "TN"
+},
+{
+"t": "El asesinato más salvaje de diciembre de 2001: gritó “bajen las armas que hay solo pibes comiendo” y la Policía le baleó la garganta",
+"l": "https://news.google.com/rss/articles/CBMihAJBVV95cUxPdFI5aURMbUhKS1VSY1B4NHBQQURUaEFpUUFBQll4ZlpMcFBpM3BXSFd2LXZuNEVhaUphNGt6OTU2cEdqS2pvMTFMcl8zdnVMb2p6dC0tc21tdGVmLUNyMVRPaXpmMVdlUGpFTUVVTEZGN3J1dThFY2E4bDRjeHVMWFpZWjRYenY0U0xNTGlBRW5Tc1JPaHVMZDExM3B2RGx0NWdoS2FPM0k1MkMyakNhX1BDTzdDOHdjTWQ4YWNwWXRDUnM1Z2pJNHc4dGl4dF9qWTdEcjNxX3lNRnhJOHBFY3VCMlBxRDlHRHQ5WnRIdm9GejNvM1RSdE1weHA4bEdoRngxdNIBnwJBVV95cUxNaHlGX1VXMWhNRkNOdXZJZW9ZbzVlTTdTWERiclRaQUVoMlpxQVlEZk94c2x3OVcyR1J6VWlTUC1YUHFZaE9LM0dydFlSckVLdlhGaExnYWx2TUhVb1FxVnhOUlhNeG5Ia3NPU2ZIVkR6T0t5bUxRblNQTkpRUWc5X01WcGtuX2ZkcjZMNjlqOEdOX2gwb3dwdzVzWDVYY09JcXltaU5RcDZuOEhXdElWRHhCRHlyb0daUG1JVWxWTnBXbW9jTVRJM2RjVzBISHk1UVRUcDdhYTdDWGJZSktaSVN6OW13eVNES0xZTFFINkN3VDE4N0g1eWRMM3BWMmpIeTlvdnNVbFpVSVJveTVaTGZhNGFiYmxxTXNsRjNpYw?oc=5",
 "f": "Infobae"
+},
+{
+"t": "Trump habló sobre el futuro de Cuba y advirtió: \"Algo muy dramático y positivo pasará allí\"",
+"l": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPUFRBTzhOb005SzJYYW9qMXRsY1RDV20xcWd0eDR3UGlqd1hYRnp2cDhYVGFLelRMd3RHNmcyXzN0c2swZ1hpSXh1VjBhcm16eDlCbEFpaV9NTVJQQ3cxdHhOU0k5bXBNdHJZQ3RkUkJKQXZOcmVEbkYtOFhxM0VfNHpHa21hOHBhYVdyX3BHWldJN1pEOU9IS1dRd1JyLU5GNnY2MjFHcDY?oc=5",
+"f": "Clarin.com"
+},
+{
+"t": "Belgrano y River van por el último título del año: hora, TV y todos los detalles de la final del Trofeo de ...",
+"l": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxOX25zQXhhNGJIWnl4Qm1GbzdyZk5ERVkwQXRjVHFQZW5ITU1UaHU4LTBiUTUzMVEyTWN6R29kbzZPOThBMGVINHNwY3RtUjkyTGNna0xrNEZtU2lnWXNHeVM1elRWVWtSZ2UzSzVEMWFmZFpHZkRzb3VtNi1LdXF2SDVLQUYxZ2VKYXpSTzJTVUxPYjB6WGN0MlNWTVdzUnhqclhydVVjNzhlOHQtelhPQURiOEpZRnJyRUlIUk9BVi03S0wtTVk1Y2kyTkEzS01hWS1BZ1VBU0NFTjdPSW9WMGVNRUhyRGp4NF9nNm9kN1ZueXVYZV9KYnFkVdIB-wFBVV95cUxOX25zQXhhNGJIWnl4Qm1GbzdyZk5ERVkwQXRjVHFQZW5ITU1UaHU4LTBiUTUzMVEyTWN6R29kbzZPOThBMGVINHNwY3RtUjkyTGNna0xrNEZtU2lnWXNHeVM1elRWVWtSZ2UzSzVEMWFmZFpHZkRzb3VtNi1LdXF2SDVLQUYxZ2VKYXpSTzJTVUxPYjB6WGN0MlNWTVdzUnhqclhydVVjNzhlOHQtelhPQURiOEpZRnJyRUlIUk9BVi03S0wtTVk1Y2kyTkEzS01hWS1BZ1VBU0NFTjdPSW9WMGVNRUhyRGp4NF9nNm9kN1ZueXVYZV9KYnFkVQ?oc=5",
+"f": "Rosario3"
 }
 ]
 },
@@ -50,23 +50,23 @@
 "f": "Gobierno de Santa Fe"
 },
 {
-"t": "El Niño en Santa Fe: Provincia trabaja en el tramo final de la obra del Terraplén Garello",
-"l": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPc1Z1MVdERm5DWWhpY1BWLURidnNiZXNyWHo4TVpSYklhYU1OQy1BLUswcHJ6NC0zZk1zc1AtUlVUYm9KaFlYamgwcVRLcFVSVFRNcDl0ZVBSNnVzdkE1UTlSRUxyeFJkZGhYRFBQOXpJTWZRaWdoOThZNzRYd0tLWFFsTnZ2TFJfaGFhZUpxWTEza1Nhb3lvTjk1V2E4dGFLQUZITUc1c290UkR5RGRoZWhFWHNfbUdyM1hneDJKZ0V1Y3g4d2FRaA?oc=5",
-"f": "Aire de Santa Fe"
+"t": "El Under al CCP abre la convocatoria para su temporada 2027",
+"l": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPelBlTHpmamg4cWw2ckJmNHhLZFM4RGxRY1VBNnVmNDMtYzRCZDVLLWNrMzUwOXVYX0JUdFFMdHluSlZZb19nSDZUMk1uUW8xYkY0amt4VUxROFNHTndPS2tmbFhhYmttQXJ2MWtyaXZvT3BPMXo3RUtUcXRZZjVyYkdOMHVfME56UmkwNFg3NWk5STE4ZmlROHFn?oc=5",
+"f": "Cultura Santa Fe"
 },
 {
-"t": "Industrias culturales: Libro-objeto premiado por la Provincia, protagonista en la Bienal Iberoamericana de Diseño en Madrid",
-"l": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5EVFlsaW9NRkoteXhlbWFOTW80djg1dHF1dWNQckVOYU1relM0UThpMWdXZlN1a21CWnBIY3MwbTBaWkYtYmRwRl9IZWIteHRSYUt1UUpfQlNoQlN2dzhkNw?oc=5",
+"t": "Creció el río Paraná en Santa Fe y quedó a tres centímetros del nivel de alerta",
+"l": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQdm1oMmxCYkNyRzlEc29kMjk3N3lTbG13RU55R21zMEw4dWFxM19BNTd4aUo4Yms5OUh1RFY5UHp3ZzhsODBRejlJVmt5X1BYZFpVbWVhT3hhamc2a25KTUdzZ2V1RGhSOFkxak9pWndtVmdiRlhUZGRSRUFyMlJNeXhvY1pDQVoySEp1OHN0ckJteldENThVQk9vRjdTeUltV3oxVmtuc0prd2pYdzNkb0RRT1lXRjFKeWhQZVlqSU5XZTg?oc=5",
+"f": "Mirador Provincial"
+},
+{
+"t": "Provincia fortaleció en 2026 la investigación penal y el 911 Rural contra los delitos en el campo",
+"l": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1fS0NZVklxTzBBLU5WTU94VmxucVV5WVgxaG1XLWVRZ0hIclFIM19xckJwTERGX21MbGNhbXpYSWlmQzFSakRPYWV0c2ZvY21RWTctcFBSUUNNV1lpdG1PSg?oc=5",
 "f": "Gobierno de Santa Fe"
 },
 {
 "t": "Centro de Monitoreo de la Provincia de Santa Fe: Parte de situación hídrica en el departamento San Javier - Informe N° 14",
 "l": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9RbG5fUFZpY2VnaHRITlRQQU5ONmVUdnkyYWhnbUYwaVBlaVVQZ0c0dlVTV0tYdlNBSEtfMm1JTUQwREJXSWN2dkxRRkgtTW9TWmMycXJOejh4aDB4dXk2cQ?oc=5",
-"f": "Gobierno de Santa Fe"
-},
-{
-"t": "Parte de situación hídrica en el departamento Constitución - Informe N° 10",
-"l": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBwX0otRS1IRlJwalNzUm1KWjFjMVdpZWJKbU1jX2c5akpmUFM4dW1lblN0NkEtTVExaXR4cTlSVmpRck56LUZwV1NzN0hIQ3FTV2t6WTVvdGd6eHJqZlVudQ?oc=5",
 "f": "Gobierno de Santa Fe"
 }
 ]
@@ -75,34 +75,34 @@
 "n": "Economía",
 "items": [
 {
+"t": "Dólar blue: a cuánto cotizan hoy en Córdoba 19 diciembre 2026",
+"l": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPWUpxVVNmcDNua2lHMFFZbC0wNlo0UGMtdHh0Rm1LaGVRWk8wTmxCaVlqRjJZdEF5eW5jQ1ozNjgzclZQc0lFSzZjbDFZdk9qQVV1Sm9vaTM5OG03S3BXNy1YaGFlTlJKalA0aTA4aEtCeUdCNXphNFRsRzdwckQzaU5CbkxCb1VDRkwtUUxlc0RYcVk?oc=5",
+"f": "Infocampo"
+},
+{
+"t": "Del campo al subsuelo: el nuevo mapa del poder económico argentino",
+"l": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQQlkwcUFfeFQ0QkM2THM4aHVFREpfU1BFZ3RZcWVhUi15aWVTczlrRVh5aUxCVlZMU1Zjamwyay1Wa1ZGSWlnbmhCSzRja2xJeElKLXdfdVlTMXhRQ2Z1UVE0ZkNnTldtNFNPYWhPamc2MkVBa29sWllUQXBZczBSaU1jMTZDN3Zld1JyTjNjRk1HWENkdEVlOEpWQ2xacDh1VGlXQVVvd3BBRUJsaVHSAcgBQVVfeXFMTzZFZUVEVzZyTWt3UTFVQ3NDcHVHOTVENXNGSUtCZk1SNno5UzlCX0RYSG9PUHNXY1I5WnJSZmpDdjB6emQ1WjZKZ21XN0RaRmplQzhWNnNuRXhzckExMGZmNFZoelJKdl9weVU0dTR4NkJJRGZaOU9SRTBtM1BEb25wZVo1OC1SbGU2TXkzdFd3eVRjdjZNLWc1OWVzVUFnUlp1ZUw2MlRGVVhCdGpBRk1pVW1sUElHOGQ2N2FRekhWdFFRakJBclA?oc=5",
+"f": "El Cronista"
+},
+{
 "t": "Dólar hoy, dólar blue hoy: a cuánto cerró este viernes 18 de diciembre",
 "l": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPeVpjU2dkVFg0N0NKMzRrOHkzRDFqNTZFa0ZCcnd4OW9QTnVtaTBNSjdaOUZjVXV0bERiQWU3dWRHWTBvTHBoY2NPTzdJR1Jud1dsVGNTYVl0ckhYQU5jeE02UHNXWFZJVHowcWJMTVJraVhVTmVoOFRkZlJGdVF0eS0wd0dmOWMxQ0ZVWWQ1S08xVFFLRTF4bXZZcG9vRE1uQWV6THFXTnhzWWk5Zm41X0l4Vmd5UHE1aWktZ0VSa1J0QlRLa1HSAcsBQVVfeXFMTk1TT3ZYUHVablp5MjhGbjF3aDFFMC1Gb0hSR2Rjek9Hd3F2aVZUa2dJRE9McmNNbXlZZklFM0o5eDAzZEZnQkdBNnNhTVR2endUazhEQ1UtaXozYUtXNXJKQzR1NTFDdEMwUlh0bXE4dFBVWlRiSFNWcDlnUWRES2t2VVpjeTdUR0YtdmZqRnYtZVNIbUJiYkYwSDdMTjFqMmM3djg3aHBfVTRmYk9qY1BJQmVrcVZRUkRUVERLOXRSME92VGhNeW9mcU0?oc=5",
 "f": "Cadena 3 Argentina"
 },
 {
+"t": "Semana financiera: el riesgo país cayó 140 puntos y las acciones argentinas escalaron hasta 15% tras el respaldo de EEUU",
+"l": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQdjZNdnRVVXZJVjdqdmhoOE9Qci1aRG1aTkd3MnZPcFJvVHhnT0d0Ujg5ZTBZczdmSFVYMUFkM2xzd2pwNGN0cjUzN1psYXpFLUxCbU9QWWx2NS1PTFp5d3NfWFlwSkhzQXF4QzZReDBxT0ZWNzZocHNfMEJVM043NnVmcnlKa1RCVm1DblJjWjVqakc4Tk1NNHh1cTd1SEFqaXBZX2NtVjBBSGNsbDZPZF92bFR3WVJoVlZfYjVzLVJNQ283eFZ2Vzd4UDIxbklBcWw3VTlhNlZWc0VoT1g0ZzUxMFV0OEhtcXRDUElNTWxoMDFYVUHSAZACQVVfeXFMUDRCdVJBM25FZjh5QzhMVFJIbHNUMWNTT1VMQTBheThya3JsdE1OVkVlbkRnZmJXXzk1Z293bFAyZ1VfdXNJNmdiaDAzZVExdi1MdFQzeUd1Wm5kakE4OGJvb3ZXdVZlWFM4eDViak8wS1AwWXpzczVjTmtRSF9KeEQ4NXM0dFJqd1g1Mm85Y0l6WjJFdkRiM1l3RUJ2Qkd3ZkZ6UUEwdXlUSVNDMklHVUpPVG9qVHpROHBIekQzMzAyTGJSb1N2NWN5ZWptc2tiU1JPX3lHUGk4ZXJrSnZWcTZxa21UNkkyNU8zUEJtLUZoUWJKYWRvbDQtYjMtX2pOUFJnTGs2eUJBSU5WWjVDTHU?oc=5",
+"f": "Infobae"
+},
+{
+"t": "25 años de la crisis de 2001: 5 datos económicos para entender qué pasó en Argentina",
+"l": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQOW5iX0dvcDBBM29yQlN5N1YzRndvWHp1V05MQjNZMnlSYlV6ZENsSklaN3h5VUdqTS1Ld3RZaTNBLU5meXhXZFRoa3JBNU4xYUZqa282TF91YV9aWVhZeGF1WHgzT2NiTklMb1UzTDVJMDU4NjEwNS16SW56RmEwSHdYWkIyNzZGOER3NzlBTG5WTmJNYmJMcnI4TzdZMHV5S3RyOFliUjZmQlZnQzZBU0cwazlzQzFNLWpQbQ?oc=5",
+"f": "Chequeado"
+},
+{
 "t": "El riesgo país perforó los 800 puntos y tocó su nivel más bajo desde octubre: qué pasó con el dólar hoy viernes 18 de diciembre",
 "l": "https://news.google.com/rss/articles/CBMigAJBVV95cUxPSjBXVHdCWVBNa1JDZGlCd3paY041S1RvTGdUeFVkdDJrVnd1TTJOa3B0My1EaG1oZ2c2eEZ4cHpETmVXaVc0Nk1sSG54Q1lKMnZWelc4UTNaVlRobU1EMEEtUzFGXzVLakN4dU5HUU12SlhwSEJYWndOcGtNUEV3UDF1bUMyMThpbW9KTkx2cVY1QXROVC1fZlFxejhxT2F2QVZ5SHQ2cUdBUFRnNjd4Ykx1cGtFUTlnbXh4TTVkcHFJUWhaRS1qdHNPandZNE1rSnBkU1dEWHkwVTVOWEh3ZW9YTjh1UkQxckJISkhVMmJOTGx3OTg2OVlNNDluTVk4?oc=5",
 "f": "Canal26"
-},
-{
-"t": "El dólar cerró a $1.650 y el mayorista logró su primera baja semanal del mes",
-"l": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQbUtWOW1RX2pKZmJjLVZhWmUzQjhTak5yOE5qV0dpUEg3YURCV3g1UWtWdEd0WGNvQkF5Y0FJU0hmQ25tdEFET0lTYWtvYkhhckt1RXV3Zi1tczJ3aERwaHlIbk81d3hhVzBNd1BmdWkxN1FLN29OWmJLRThySTY2c09sVzJ3Y2U1YWRnU2NnVjdkYVZmUlF0b3VudHZveFFWWGdWemQ3T21WYllNd3dFZ3Z3U05RaEUwdHlPSWNHalU?oc=5",
-"f": "El Argentino Diario"
-},
-{
-"t": "El riesgo país de la Argentina cerró la semana en 805 puntos básicos",
-"l": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPMEgyaXd3ZmRTU18wb3pxeS1PczZjT0VlQ1FXQzZpQzhoaG8wUF9uM01Xd0RTdVRDT1gyV3N1eUxqZ2ttd2lRbGZ1Q25la0pDSXlGbzJUNHM2cXZ2Z2ZCY0NZNG1EdkNQNmdac3p1VkRjRjg3aFd6NTZCbHlQbnA1NlhRbUxfZEFDS3g3Ny0zcmREV3JmRnBpcFV0bEVSOTVJLVN3UEx2XzJ4RXFFT0ZvLWx2OU8tX1RWbTkyMEJhUlh2bWxjNXZkd01YajE4YlHSAd4BQVVfeXFMUE1iV1FHNTFvQzROS3JRNFVfa0tBQzgwX2FJN1JpeVl4Mk9TdGV3czhycVdocl9QSkJlSFB2WndGQjNLS2ZVQXkzZ19SbHVLQnJCVDdqQzlxMG9UWC1ZNEZIR2JuaTBDbVpmbWQ0bUNBRXRNY2lfblZhaFZKcm1FWi0zd0lXZHdBaHdyMDRVQUlKTVZPeEJKZ0ZiUF9XQ2VYZzZNclJKay1sSU9KMHN6bzEyYWpVWWM3Sm9US2lmeUdaTHBzZGFpeWVkS3BqWWNPOGRfYkZhbWFYSzBRemx3?oc=5",
-"f": "Agencia Noticias Argentinas"
-},
-{
-"t": "Elogios, advertencias por el dólar y riesgo 2027: qué dice la letra chica de la última revisión del FMI sobre la economía argentina",
-"l": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQR0VhYW5ESGR1d3J4UFQyS0ltZy0yN1l0MkU1UkFKZWdOcFR5Z095SG9OUnVnSUhFMDVBaVNCVHljRTJoZXktVGJieW83YS11Wk90WE5PUXpNa1NIZ3Nva2xTaEIxdE85R3NfZXlEcjlzOFBReDlnVy1fc21tUlYxUmwxalUyUHRCNHh3NDdINDA3ei1SN2R6VlRkUjc0SEtxYm44U3h5b0JsTXpKdTNHbmI3U0d0R250SFk5T1U0blRwV2dwdTZ5T2Z6RG1LYkNjTENKYkJ5X19VSXdocWNIMQ?oc=5",
-"f": "La Nación"
-},
-{
-"t": "El dólar cerró la semana en baja y el riesgo país perforó los 800 puntos",
-"l": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNSnJSSjBjNnVlY0pnTkVmOGFhN1FQcDVaQWRaUE5RWkJnMlBoSXk1TldjTmhuQk5TR2hRQU9EOG8xdndNTFZoNTh2U3lZV3JBLV9OaklFYXIzUXcyU05VRmtSaXRnbVI3NlJ0SERiNF82TDlWTUlIVm9LSUM2eV9obVctTmFGTEtkMVBFd2pCY2dxMS1TS01LSzh5UUdhMkRSb3R1aXNRZ2lvSzZhdm9r0gGoAUFVX3lxTE9zdmNBcDFwOU9udG9HT3FBUHhfMFBsMlNGWE92clhyYUlyU0JwMi1FWDY0Y1V3aHlpQ3FqLUxvZ2FMS2YxVEtuY1YyU0x5R0FRWTF5ejRyLXVkMmdTWEdmbUhwNnJZODNSU0w0a2p0elhQRS1wVjZPcDNDMGxSSG5LN0cyQVdZYkJhMVQzOHVUOE9fOUFEOWJOeERaaXJLdkp3ZElNeW1KeA?oc=5",
-"f": "BAE Negocios"
 }
 ]
 },
@@ -110,34 +110,34 @@
 "n": "River",
 "items": [
 {
-"t": "River vs. Rosario Central, la IA y su veredicto sobre quién será el campeón del Clausura",
-"l": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOcnE1ME9nWEV1XzJ3R1d2b0c3VVlEM3U5Q2w4eG9sb3JFbGQ0Z0p2TVBCYVNZN2ZkYlV4X1hfNmxWRVdwaHdiczhBTEIwQXU1VEgyWG5JTDBfYW12T21MVUVNY3pKRU5TTGQ1MEs0X21xYnNlSmNacnR0NkV1Q0hDUzgtN0szSEotMXhuTzY3NVM5ZGRwY0hxcVJVRDl2VGpjVjh3X2VJTndNSjVFZ3BaSTJLdWtrbmpVeVBpcU1hWWpmMGM2SVZTM2x0X19FWE5JdDh6cdIB2gFBVV95cUxNam51SFVuUTZlUFY1YlZVek9FelIxdE5TbEpycVpsX2RoSEZuZ3Fac0t2a3BMTjRLVlVBVUZZb3JpbW05X3I1SlhXWUpfWWFTZEhTREE2SlJYTUN2d29ZUEUwSlNvZ0EzazloeXJpWWluT2N3NTBxYm5ZU3Y3bHhZTlBYNVFDOWlWYkVkQWZvREVKdk12VWtrQ0VMdDR0dHllRUJ0Q18zWjhoZDNHc2lMRjFBamRBMUprc0o5RENwdlJKdkJtcGZvYXZ0QWkweVdQVy1jeG9oSGRQQQ?oc=5",
-"f": "Olé"
-},
-{
-"t": "Pronósticos River Plate vs Belgrano: se define el Trofeo de Campeones",
-"l": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNdzV2MTZLdkRhT1Ewc3lMb05naDQwSGJaUE1RcTgwYzlaOEVrRVJFcWg3TEZaVnZuNVhrUDRNWkhoOEkyTExPV3NlT0lhOVZXS1Ewd2lNS3BJZm14RTdhR1dRZWk0Yy1RMmQ3M0hmU1hneVVPOVZIZHBZUDQycl9Qb2xFNXZLSXZUQTQ0eWR5ZkFvWkZCWkJfeXU5UjdEOFpjT2ZkaVVwbHhvdw?oc=5",
+"t": "River vs. Belgrano: hora, TV, cómo llegan los equipos y posibles formaciones por el Trofeo de Campeones",
+"l": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPMTVWMThRaEVnZElkcHVNWmgzeFZaSFl3bFQ3WjRLVUU1OFlTMVBrM2RMdkJVdVhRMmdOQnc5Tzc5MGJjTzBwS3ZrZzBuSjBQSFhYZ2NDdU1WR2tDdHJxSkxhRm1iZm12cHVfQWJSQzlCQ1ZmdzRWNzctc1JteXBWVmFnd1lIXzFxSnpBRHdUWUFRazVpZTZTWDBnZy1PekMzbC1pSlhxVllTLVhNZ2lXZXozbElSX0lNZVJISmN6X2k0YVN2UW5jMUR5RHFENTN1RV9ZSXp5ZHpzUdIB3wFBVV95cUxQSTFBaUp0QklMSW01VjFDTy1wXzc2QzAtY014SnBhblNyTzVxV3N4UTFONWRHTUdHaGRsVkF2aUZqS0tWVVExWWpKajE1TVZEWUlhNTVtakdUV0w0MXhBNVBjTm9FNUQzUWZWdm1fOW5JNDMyTXU2dXBGa2lkV1NUWUw0eGRHTXNIYVZKODNOZFFFdlJsVXFycUVhMEU5QU5qTEpKbmI2STJPVERYZ2hfXzJSajhIdFNxcW0zLWNzbmI4Yk82ZUdFOWJTbmtxTFdFcUdDWnBRR000MWJtTlJz?oc=5",
 "f": "La Página Millonaria"
 },
 {
-"t": "River Plate puede ganar otro título y abrir la puerta a dos finales contra Boca Juniors",
-"l": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOY1V1TlNKS1ZSYlA0Q21TWkhkZ29WenZ3c2d2ZVBpTnZyeWFib1FiVnktUXZTMkhRLXMxbl9wVERDNjdwM1g3YzNlM1ZXM3JZTVJhMTFJSEtFQVFucXpoeEplZ3NpV3E5U05VejBtQTZucUpyblNpTXVnVkJJSm9kUUNkNFU0OVNMVzhaeGUxQ1hoTV9KZEtKQW1tNDNTNVdsdTNXTE1BV1RWaTRUVU9qUUtuXzBPRlRfNTZRd0pn?oc=5",
+"t": "Quién manda en el historial general entre River Plate y Belgrano de Córdoba",
+"l": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPbGEyUExQTFB3bEtUa0Jlck5HeGR4M25WOXVYN09iUXM3VnlKYXU3ZU9RMVFWX240czVWRlVQdU5hTVRTR0RjWjFhTGZqUVZoeW12eGRFcUhTVVlidFpMNUt6azlpcGdFZ1I5azROMGFpTlRDdHA1d0NtcFNIOEJEeVFaeVVFSUY4WGFpMDhKTnN3azl5NlE5UnhoclN4STg2WFo5cGNzaDBGLXlHTVE?oc=5",
 "f": "LA17"
 },
 {
-"t": "En un duelo que promete ser de alta intensidad, River Plate y Belgrano buscarán cerrar el año con el \"Trofeo d",
-"l": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQUTA0bnVFVkhEN0tCQlNUR19FTmp1QTBFX2xyQVhjZmwzeXhpeGpNUXdGakJHU29KMW4yYVZSemN3VW9wenMtU2VSNTNXU0NwdF9FTjlaTEpVYVVTUEZlMGFNbEdCWnEyM1hmemY3RFNZdk9DaGVkRW1MSV9EM2JVVU9NRVZYdGJqMkFSZkhPS0hYN0ZRQXFyT1dWeU5aQVM1aWtNVDh4THM3Q0J1ZkJLbGN3N2tSMFFHT1VqanAtb2tCLW5MWmdjbEN6TlZidjBXWWNWRXhONTFwd2h2VnpNMS1VallvSU0tYk80MGY0NHl5cXfSAewBQVVfeXFMTVJLQjQ5M1JvR1h4VjdObUlUUnFqVUg0VllfemR3VE16Wk9vNldhajRtQTRIS3hIRTJmc1BVMElkeGJJYW1vdkYwTXU2ZUx4UmpuTDRKcEh3YWFBZF8wT2FsWm9nM3h5cG1XWDdzcm1NVUlBWW5zYUdZcjNkbUJmTG92Nmx4eWo5QlBwUWRXSG1IeE1LcGJSU1M0Wkc1Y2Q3NVVVSE5WZHhhY2Z6Szl5aFY5U2pDM3NHMnJNTkwzVzBJSTNEVkJ3LVl0RmtpZExaaVNaZ0U4dUsxZEJwN3NBalJKRVMzMks4VHJ0M0Q?oc=5",
-"f": "Mendoza Today"
+"t": "River Plate se acerca a un campeón del mundo: el defensa del Lyon sopesa su futuro ante una oferta de contrato del Flamengo",
+"l": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOYkxKNFo3ZXZpbzBhTlg3QlhINlFSQXA0U3pGSlVzOGxEbEIyZXVfSUllckIzclFXWU9uYmJVVlZwMG44RUFxYlVpbXpFb3RuU1VaTEQ5VldyR1dZQWhoV2ZOQkxjX2praFYzU19CeFZUMG53amx1WjRnNzRYaklBV3RkdkNBUFZHZGN4SmxjWmEyLTNhd0gtVnln?oc=5",
+"f": "Yahoo"
 },
 {
-"t": "River Plate, con Thiago José, concluyó tercero en la Copa ACLAV",
-"l": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOWnZrUFoyMDV0d3puUUgwRmZTYUdpWTJMTHYxMkNWcDh1V1NONTNwbHpLNTRlV2RYc0VDRG1UZkptQk5ucFZILWhaRGFLbUE5aEhHbGFDemVGNlV0QmN1SktyeUg1X294dHpuekVVLTd0Ymx5ZVBjMk9IZjJBRTN0TmN4RUI2QncwUDJPS0ZRcERhSzg?oc=5",
-"f": "Chacabuco en Red"
+"t": "Benedetto y las confesiones de la final 2018 ante River: \"Hoy lo digo, dormimos nosotros''",
+"l": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOdTB5WW9NaFVYSjJJSS10Y3FhU2wtdFNqMGZsdjlZMllsbWRTSHZDLTQ3cTl2SU8wVWoxb1ZfY29hajZkeTl1TWVvTU04NlRiZDNISEhOdlpZRGI2ckNhMGZoZ0RWdi1OZU1LSkNMZ2VjTlBCczB5a1IySVYwZk5iWmIwMjF6bWxCMlVlalhGUVpZZktOcFlqcFVRQWJsWW9oaW1CRnk2RXBmQ3hHeDRF0gG0AUFVX3lxTFBBSTFNenE2ZHEtUjhkbWpTb3p1UGVBaUlpenZOV3JMWkxIM0l4Um9XZEFEOUpDREE4N2RZYTQzZzBNZ3RkTnZmMDVBUG9pYkVlTDhJN2w0X2libGw5d3RIM3ZULWJiVks4a3BCZndnSnN0S1RuU0J2UkJwOVgwZXZSaVVLRFh0NC1UT1FGR2U2VDFFa3g0UDUtUTVSaXMwd2hreDlfWWkwNEE1cDNjMlhKR1pKeQ?oc=5",
+"f": "Olé"
 },
 {
-"t": "River Plate quiere romper el mercado de pases: negocia por un campeón del mundo en Qatar 2022 y por una ex figura de Boca Juniors",
-"l": "https://news.google.com/rss/articles/CBMigwJBVV95cUxNSEEzd0xOVDNwQnpNcVJtX0RodEZNZ09EaXYtTlFoYzA3dnBSeXhwZ1lYTi1YU0Q5VjlxS3BUd2dJREIzWHdWV1ZPaXJnTzZrTjhjNlZQU25hTWV2ZC1SdmdldjNPOHp4RXZ3ZFU0V1EyQWFONmRHUmJsYWV3N2RGSzVqUDd3b1ZMbGpUQWNQQkpfRHlMdGhKeEV4SXJjZENPUWJBdENIYWZPM2h1bGR4czR2MGR6SU5SRGo0aDFvWmJudWRGTzZpYlZmM2pMbUdMaGR1ckxkOWo5UWEwZlJzUkVzcUo1VDFHd0cxQTh4dDl2c0hEWmhYM2FnVFRCQnhic2530gGeAkFVX3lxTE9JeTNzMTJQZ0JiM0NZazlDWHMwbWoxVm1aWHdCQ2hfSDJfTjJiRVpnWlVVN3ZtRlcxYW1ZOWVVd2xTcUg0cVpIRHJWcWNBeGZocDVrZlhZWHNCdEZwRFhnS09ydXk4bTZoZUhqLWlOVXBxdHdqVWlsTnlsQ194RlhDSWNlSzAxeFdCTXV1OGRxc25FaXVTLTJCVEV1QWJzTllmQ1hRakZ6bjA1bjk2dGlQMjJWUmVScXlSc2hQeVc1cXlGM1JCMkt3eWR5clhlWHU4bEEtRmQ1clItMHFiSWczQVBHNFlnaU1LOE1Kbmx1d0x5bWlQQzNGdzVCd2ZYc19IZ1daRjFUejZXeVdqYVNSNTdkeFBLcXVEcG1ndmc?oc=5",
-"f": "Infobae"
+"t": "Dónde y a qué hora ver a River Plate vs. Belgrano en TV y streaming",
+"l": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOTFYwdURCUkxURDFEWDB0bE5ybkNXTFBRMkZQTmxjcVVZLWJnemhMZF9keXVjX2t4V1pEVXE1QUlMWnU0NXp4N21TRjNCY3V5ZU1aQk00UUtMa1ZSSHhRUlNpWWgzakF2ZjdQSV9zN1dseDVZaGpITURJSG1yamc0V2ZUMFpXb3VfWjhZMW9jNEhXSy1TMFBwbDJ0LTh4a094dXRCTnFhanJwNUpQdXNGVdIB0gFBVV95cUxQSjNTemV4X0hhWEpldWNlZ2NZa2NCMTZZdGYxN0N6dThtNmQyb1hfbTg1cVJzTFpLNWhTUjNBU3IyNU9vNl9vOFdnSHhpTV81YmlPOWROd0FwNkZFYzlJcEtkcFdMNUhIVkdCRUdKMEVQakJyWG16NV9tT0ptTGdWQl9kT190UFhWOXpZdjU4aGZSMXNUbWVpRlVUaUJwakpXWjN3ZW1YZHRwejhDcjlGYUtsREZraHhSbkY4QTJ4bUZtbHluR05IWklFZkYwMkpzSUE?oc=5",
+"f": "La Tercera"
+},
+{
+"t": "River Plate convocó a tres juveniles de Reserva para la final ante Belgrano",
+"l": "https://news.google.com/rss/articles/CBMingFBVV95cUxQOFhDb3pkVHFRcnJrdFVVX1QxRzQxaFZvY3Y2cFFqTUpRMFd5dV9JT3NNQW84NXp0V2Z6S0xJZTAxUi1GWnFSdG1RU0h3Y2ViNzZ0cDRHV3pLNzVvYTN3RjhhTThTeDZNRzFtNWJPM0VSRU4yUE5NZFZjQURDUU5ueHBxa0J0SkRwQnRlTnhPaWRXLWUyMDVVUlBLck9UQQ?oc=5",
+"f": "El Intransigente"
 }
 ]
 }
@@ -202,14 +202,14 @@
 "f": "La Voz de San Justo"
 },
 {
-"t": "La fiesta de la cosecha",
-"l": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBLTnctTmlCVW1MX2lEMFZqNldsN1JqOHhzdmVoUjJpcHpwY1Y5ejducURaNkhmM2EwcDJDSU5EX1llaTZRU1pTX2dBWGtWdmdjVkdXWjFWSXlIOEXSAWBBVV95cUxOa1pfVXB2dHZzVmw2SU5OcXFXbGlUQzVWbHdXY3BUR01pRG41TjJBSkk1YVc2cHRCcGlrck45SkZUdnBLWmR4dkMwZC02VnBDc2dlUWJzcUx6N2o3OWZZUEQ?oc=5",
-"f": "lt9.com.ar"
-},
-{
 "t": "La historia de Fabián Ballario, el acordeonista que comenzó a tocar a los 47 años y continúa el legado de su padre",
 "l": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNNG9RZ0ZGdEZYQm9mUzFyZnZEYXVpcFhwcUlqdXR1cnAtX0RkTldtY003WmpxNTJ2elI3eUZKOGI2MkljTElqdjJVRHlJUm53MjhvR21ZRnVOdzJKWFlBN19HNks1aHNQR0FjeXhsUTV1ampKSkpUTlBHa0pLMUZMSko3amx0Z2lTRDh0RUZrUDdxRVpWVDJTS1pSYm9MbzBGVDRMWTNXakswVXpmUk9ET2N2SG11UGxFcE1EdEpiN0tHQU9aX3lscVpLc0c1QnpfYy1VenlKRXFaNzNTYTlBOVAtMVdkQTZYR0oxLUxCaE0?oc=5",
 "f": "elheraldo.com.ar"
+},
+{
+"t": "Colón de San Justo venció 2-0 a la UNL y SE CONSAGRÓ BICAMPEÓN de la Liga Santafesina",
+"l": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPcFh3S1NRbXZJalVqdkZFWjFWcXgzLTgwb2p3Qlp3TW5kY21KM1JRWmtiNjhtRjZLY1JiZ09oUDhkWC1pWDBKbUtwU2F1cWNjdlFDTkNwOEExQlp6VGlaUE1zOFZOMVVtTFkyUnpRaVhvdkgyZV85TVhUWl9wdWNFZGJmeG1HRnJDS2FYVkJ4czQxTlQ2V2dRUEtxTmxhTjhiNTY1Ti1FaEJpbW1hTU5USGpXSEtwbFVCQ3FqZm45OE94TmZZN3hLLQ?oc=5",
+"f": "https://santafedeportivo.com.ar/"
 }
 ]
 }
